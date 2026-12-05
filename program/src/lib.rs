@@ -268,6 +268,7 @@ pub fn process_instruction(pid: &Address, accs: &mut [AccountView], data: &[u8])
         spec::IX_BOOK_INDEX_INIT => book_index_init(pid, accs, data),
         spec::IX_BOOK_INDEX_SCAN => book_index_scan(pid, accs),
         spec::IX_USER_ENABLE_EXT => user_enable_ext(pid, accs),
+        spec::IX_PULL_ORACLE => pull_oracle(pid, accs),
         spec::IX_ADMIN_EXECUTE => admin_execute(pid, accs),
         IX_AGG_INIT => agg_init(pid, accs, data),
         IX_AGG_POST => agg_post(pid, accs, data),

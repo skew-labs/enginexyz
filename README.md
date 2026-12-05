@@ -15,6 +15,10 @@ The on-chain program is written in `no_std` Rust on [`pinocchio`](https://github
 | `place` (1 post-only resting) | 1,887 | Sharded resting orderbook (`GTC`/`ALO`/`PEG`/`SPLINE`) |
 | `batch place` (10 levels) | 9,373 | 5 bid + 5 ask resting levels |
 | `update_oracle` | 1,245 | Quorum check, mark EMA, lazy funding accrual |
+| `pull_oracle` (1-of-1 Ed25519) | 1,623 | User/bot-paid pull, zero Pyth, zero `AGG` write lock |
+| `pull_oracle` (2-of-3 `OracleSet`) | 2,843 | Decentralized quorum median, zero oracle write locks |
+| `Ed25519 + pull_oracle + place` | 3,438 | Atomic trader-paid oracle pull + resting order |
+| `Ed25519 + pull_oracle + IOC fill` | 4,608 | Atomic trader-paid oracle pull + taker fill |
 | `liquidate` | 7,115 | Cancel resting orders + partial chunk close |
 | `crank_claim` | 228 | Permissionless maker settlement |
 
@@ -40,8 +44,9 @@ Full instruction profiles: [`docs/cu_results.md`](docs/cu_results.md) and [`docs
 ### Architecture Notes
 
 - **Write-lock separation (`Slab` vs `FastBook`)**: makers write exclusively to their own `32,864 B` `Slab` (`2,048` slots, 8 levels/side); takers and settlement write to the `2,000 B` `FastBook`. Pegged ladders (`LADDER_PEG`) track oracle moves on-chain without rewriting levels; `slab_touch` (`IX 87`) refreshes TTL in a single heartbeat tx.
-- **24/7 TradFi oracle & quoting**: during primary-exchange closures (NYSE/NASDAQ, CME Globex, KRX, TSE, TWSE, FX), index and equity prices transition cleanly from external feeds to multi-component factor composites gated by continuous-time EMA smoothing and `±1/maxLev` discovery bounds.
-- **Self-healing liveness (`watchdog/`)**: monitors data freshness (`tradfi_composite`, `chain_age_s`, `unpriced == 0`, quote-ladder age, local HTTP/TCP health) rather than process PID alone, auto-recovering silent stalls within 30s without flapping.
+- **Zero-Pyth Pull-Oracle (`IX_PULL_ORACLE = 98`, ~0 SOL protocol spend)**: traders, liquidators, and settlement cranks prepend an `Ed25519SigVerify` instruction carrying signed 72-byte `etpull01` packets (`aggregator/pull_signer.py`) before `pull_oracle` + `take_fast` / `place` / `liquidate`. Supports both single-publisher `AGG` and decentralized `k-of-n` `OracleSet` quorums with zero write locks on oracle accounts and idempotent same-slot concurrent pulls.
+- **TradFi-native on-chain risk & funding**: during primary-exchange closures (`PULL_FLAG_CLOSED` / `session == 1`), on-chain funding accrual automatically scales by `0.5x`, mark prices stay clamped inside `±bound_bps` discovery bounds with controlled re-anchoring, and opening-auction prints (`PULL_FLAG_AUCTION`) are guarded by a `150 bps` single-pull step breaker.
+- **Self-healing liveness (`watchdog/`)**: monitors data freshness (`tradfi_composite`, `chain_age_s`, `unpriced == 0`, quote-ladder age, pull-signer `:8789`, local HTTP/TCP health) rather than process PID alone, auto-recovering silent stalls within 30s without flapping.
 
 ### Building and Testing
 

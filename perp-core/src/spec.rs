@@ -558,3 +558,21 @@ pub const FAST_SIGNER_HALT_SLOTS: u64 = 30;
 pub const BOOK_INDEX_MAX_AGE_SLOTS: u64 = 4;
 /// Max reference-price drift (bps) allowed when using `BookIndex` to prove book emptiness for ADL.
 pub const BOOK_INDEX_MAX_DRIFT_BPS: u64 = 50;
+
+// ---------- Zero-Pyth Direct Pull-Oracle & TradFi Session Engine ----------
+/// Direct Pull-Oracle update (trader/liquidator-paid gas, zero Pyth, zero AGG write-lock contention).
+/// Preceding instruction must be `Ed25519SigVerify` carrying >= 1 (single AGG) or >= quorum (OracleSet)
+/// signed 72-byte `PULL_PX_MAGIC` messages bound to `market`.
+/// accs: market(w), oracle_auth(r: AGG or OracleSet), Instructions sysvar(r), [OracleSet member AGGs(r)...], [book shards/fastbooks(r)...]
+pub const IX_PULL_ORACLE: u64 = 98;
+pub const PULL_PX_MAGIC: [u8; 8] = *b"etpull01";
+pub const PULL_PX_MSG: usize = 72;
+/// Bit 0 of `PULL_PX_MSG[64..68]` flags: TradFi primary exchange closed (INTERNAL_BAND).
+pub const PULL_FLAG_CLOSED: u32 = 1 << 0;
+/// Bit 1 of `PULL_PX_MSG[64..68]` flags: exchange opening-auction guard (tighter single-step clamp).
+pub const PULL_FLAG_AUCTION: u32 = 1 << 1;
+/// Off-hours TradFi funding scaler: 0.5x when `Market.session == 1` (primary exchange closed).
+pub const FUNDING_OFFHOURS_NUM: i64 = 1;
+pub const FUNDING_OFFHOURS_DEN: i64 = 2;
+/// Max single-pull price jump (bps) allowed during opening-auction guard (`PULL_FLAG_AUCTION`).
+pub const AUCTION_MAX_STEP_BPS: u64 = 150;

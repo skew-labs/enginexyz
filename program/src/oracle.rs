@@ -178,7 +178,7 @@ pub(crate) fn update_oracle(pid: &Address, a: &mut [AccountView]) -> ProgramResu
     m.prem_slots += ds;
     // 3) period roll: F = avgP + clamp(I - avgP, -c, c) (8h terms), paid per period at F/8, capped (HL formula)
     if slot >= m.period_start + m.funding_period {
-        m.funding_rate = funding_rate_from(m.prem_acc, m.prem_slots);
+        m.funding_rate = funding_rate_for_session(m.prem_acc, m.prem_slots, m.session);
         m.prem_acc = 0;
         m.prem_slots = 0;
         m.period_start = slot;
@@ -734,6 +734,18 @@ pub(crate) fn mark_from(px: u64, ema: i128, ds: u64, mid: Option<u64>, ext: Opti
 }
 
 /// Hourly funding rate (ppb of oracle per period) from the period's premium TWAP (ppb).
+/// Session-aware funding rate: scales off-hours TradFi (`session == 1`, primary venue closed) by 0.5x
+/// so thin weekend/overnight books cannot force extreme funding squeezes against hedged positions.
+#[inline(always)]
+pub(crate) fn funding_rate_for_session(acc: i64, n: u64, session: u64) -> i64 {
+    let r = funding_rate_from(acc, n);
+    if session == 1 {
+        (r as i128 * spec::FUNDING_OFFHOURS_NUM as i128 / spec::FUNDING_OFFHOURS_DEN as i128) as i64
+    } else {
+        r
+    }
+}
+
 pub(crate) fn funding_rate_from(acc: i64, n: u64) -> i64 {
     let avg = if n > 0 { acc as i128 / n as i128 } else { 0 };
     let (i8h, c8h, cap) =
@@ -804,5 +816,315 @@ pub(crate) fn aggregate(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
         m.fees += s.fee_accum;
         s.fee_accum = 0;
     }
+    Ok(())
+}
+
+/// Decode entry `i` of a self-contained Ed25519 precompile instruction carrying a 72-byte `PULL_PX_MAGIC` message.
+#[inline(always)]
+fn ed25519_pull_entry(d: &[u8], i: usize) -> Option<(&[u8], &[u8])> {
+    let o = 2 + 14 * i;
+    if d.len() < o + 14 {
+        return None;
+    }
+    let h = |k: usize| u16::from_le_bytes([d[o + 2 * k], d[o + 2 * k + 1]]) as usize;
+    if h(1) != 0xffff || h(3) != 0xffff || h(6) != 0xffff || h(5) != spec::PULL_PX_MSG {
+        return None;
+    }
+    let (pk, mo) = (h(2), h(4));
+    if d.len() < pk + 32 || d.len() < mo + spec::PULL_PX_MSG {
+        return None;
+    }
+    Some((&d[pk..pk + 32], &d[mo..mo + spec::PULL_PX_MSG]))
+}
+
+#[inline(always)]
+fn scale_pull_px(m: &Market, raw_px: i64, raw_conf: u64) -> Result<(u64, u64), E> {
+    if raw_px <= 0 {
+        return Err(E::Oracle);
+    }
+    if exceeds(raw_conf, raw_px as u64, m.max_conf_bps) {
+        return Err(E::Oracle);
+    }
+    let (px, conf_px) = if m.px_mul == 1 && m.px_div > 0 {
+        (raw_px as u64 / m.px_div as u64, raw_conf / m.px_div as u64)
+    } else {
+        (
+            (raw_px as i128 * m.px_mul as i128 / m.px_div as i128) as u64,
+            (raw_conf as i128 * m.px_mul as i128 / m.px_div as i128) as u64,
+        )
+    };
+    if px == 0 || px >> 32 != 0 {
+        return Err(E::Oracle);
+    }
+    Ok((px, conf_px))
+}
+
+#[inline(always)]
+fn isort_u64(v: &mut [u64]) {
+    for i in 1..v.len() {
+        let x = v[i];
+        let mut j = i;
+        while j > 0 && v[j - 1] > x {
+            v[j] = v[j - 1];
+            j -= 1;
+        }
+        v[j] = x;
+    }
+}
+
+#[inline(always)]
+fn isort_i64(v: &mut [i64]) {
+    for i in 1..v.len() {
+        let x = v[i];
+        let mut j = i;
+        while j > 0 && v[j - 1] > x {
+            v[j] = v[j - 1];
+            j -= 1;
+        }
+        v[j] = x;
+    }
+}
+
+#[inline(always)]
+fn med_u64(v: &mut [u64]) -> u64 {
+    isort_u64(v);
+    let n = v.len();
+    if n % 2 == 1 {
+        v[n / 2]
+    } else {
+        v[n / 2 - 1] / 2 + v[n / 2] / 2 + (v[n / 2 - 1] % 2 + v[n / 2] % 2) / 2
+    }
+}
+
+/// Direct Pull-Oracle (`IX_PULL_ORACLE = 98`): trader/liquidator-paid gas, zero Pyth, zero AGG write locks.
+/// Verifies >= 1 (single AGG) or >= quorum (OracleSet) Ed25519 signatures in the immediately preceding
+/// `Ed25519SigVerify` instruction, enforces TradFi session / opening-auction step guards, accrues funding
+/// (0.5x when `session == 1`), updates mark EMA, and applies discovery bounds directly on `Market`.
+///
+/// accs: market(w), oracle_auth(r: AGG or OracleSet matching m.oracle), Instructions sysvar(r),
+///       [OracleSet member AGG accounts(r)...], [optional book shards/fastbooks(r)...]
+pub(crate) fn pull_oracle(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
+    if a.len() < 3 || a[2].address() != &INSTRUCTIONS_ID {
+        return Err(err(E::BadData));
+    }
+    let mk = key(&a[0]);
+    let m: &mut Market = load(&a[0], pid, DISC_MARKET, MARKET_SIZE)?;
+    if m.oracle != key(&a[1]) || !a[1].owned_by(pid) {
+        return Err(err(E::BadAccount));
+    }
+    let clk = clock()?;
+    let now_ts = clk.unix_timestamp;
+    let slot = clk.slot;
+
+    // Inspect preceding Ed25519SigVerify precompile instruction
+    let ins = Instructions::try_from(&a[2])?;
+    let cur = ins.load_current_index() as usize;
+    if cur == 0 {
+        return Err(err(E::BadData));
+    }
+    let prev = ins.load_instruction_at(cur - 1)?;
+    if prev.get_program_id().to_bytes() != ED25519_ID {
+        return Err(err(E::BadData));
+    }
+    let ed = prev.get_instruction_data();
+    let n_sigs = ed.first().copied().unwrap_or(0) as usize;
+    if n_sigs == 0 {
+        return Err(err(E::BadData));
+    }
+
+    // Resolve authorized publisher key(s) from read-only AGG or OracleSet account (ZERO write locks on oracle accounts!)
+    let auth_bytes = unsafe { a[1].borrow_unchecked() };
+    let is_oset = a[1].data_len() >= OSET_SIZE && auth_bytes[0..8] == OSET_DISC;
+    let is_agg = !is_oset && a[1].data_len() >= AGG_SIZE && auth_bytes[0..8] == AGG_DISC;
+    if !is_oset && !is_agg {
+        return Err(err(E::BadAccount));
+    }
+
+    let mut pubkeys = [[0u8; 32]; OSET_MAX];
+    let (n_auth, quorum) = if is_agg {
+        pubkeys[0].copy_from_slice(&auth_bytes[8..40]);
+        (1usize, 1usize)
+    } else {
+        let n = (auth_bytes[8] as usize).min(OSET_MAX);
+        let q = (auth_bytes[9] as usize).max(1);
+        if n == 0 || q > n {
+            return Err(err(E::Oracle));
+        }
+        for i in 0..n {
+            let member_key = &auth_bytes[16 + 32 * i..48 + 32 * i];
+            let Some(acc) = a[3..].iter().find(|r| r.address().as_ref() == member_key && r.owned_by(pid)) else {
+                return Err(err(E::MissingShards));
+            };
+            if acc.data_len() < AGG_SIZE {
+                return Err(err(E::BadAccount));
+            }
+            let mb = unsafe { acc.borrow_unchecked() };
+            if mb[0..8] != AGG_DISC {
+                return Err(err(E::BadAccount));
+            }
+            pubkeys[i].copy_from_slice(&mb[8..40]);
+        }
+        (n, q)
+    };
+
+    // Collect distinct verified pull messages matching (PULL_PX_MAGIC, market_pubkey)
+    let mut px_arr = [0u64; OSET_MAX];
+    let mut cf_arr = [0u64; OSET_MAX];
+    let mut pt_arr = [0i64; OSET_MAX];
+    let mut seen_mask: u64 = 0;
+    let mut closed_votes: usize = 0;
+    let mut auction_votes: usize = 0;
+    let mut k: usize = 0;
+
+    for i in 0..n_sigs {
+        let Some((pk, msg)) = ed25519_pull_entry(ed, i) else { continue };
+        if msg[0..8] != spec::PULL_PX_MAGIC || msg[8..40] != mk {
+            continue;
+        }
+        let Some(mi) = pubkeys[..n_auth].iter().position(|p| p.as_slice() == pk) else { continue };
+        if (seen_mask >> mi) & 1 != 0 {
+            continue;
+        }
+        let raw_px = i64::from_le_bytes(msg[40..48].try_into().unwrap());
+        let raw_conf = u64::from_le_bytes(msg[48..56].try_into().unwrap());
+        let pt = i64::from_le_bytes(msg[56..64].try_into().unwrap());
+        let flags = u32::from_le_bytes(msg[64..68].try_into().unwrap());
+        if now_ts - pt > m.max_age_secs as i64 || pt > now_ts + spec::AGG_SIGNED_MAX_AGE_SECS {
+            continue;
+        }
+        let Ok((px, cf)) = scale_pull_px(m, raw_px, raw_conf) else { continue };
+        seen_mask |= 1u64 << mi;
+        px_arr[k] = px;
+        cf_arr[k] = cf;
+        pt_arr[k] = pt;
+        if flags & spec::PULL_FLAG_CLOSED != 0 {
+            closed_votes += 1;
+        }
+        if flags & spec::PULL_FLAG_AUCTION != 0 {
+            auction_votes += 1;
+        }
+        k += 1;
+        if k == OSET_MAX {
+            break;
+        }
+    }
+    if k < quorum {
+        return Err(err(E::Oracle));
+    }
+
+    let (px, conf_px, pt) = if k == 1 {
+        (px_arr[0], cf_arr[0], pt_arr[0])
+    } else {
+        let mut ps = px_arr;
+        let med = med_u64(&mut ps[..k]);
+        let mut dev = [0u64; OSET_MAX];
+        for i in 0..k {
+            dev[i] = px_arr[i].abs_diff(med);
+        }
+        let conf = med_u64(&mut cf_arr[..k]).max(med_u64(&mut dev[..k]));
+        if exceeds(conf, med, m.max_conf_bps) {
+            return Err(err(E::Oracle));
+        }
+        let mut ts = pt_arr;
+        isort_i64(&mut ts[..k]);
+        (med, conf, ts[(k - 1) / 2])
+    };
+
+    // Idempotent concurrent pull: if another trader already applied this or a newer timestamp in this slot,
+    // succeed cleanly as a no-op so the trailing trade / liquidation instruction still lands!
+    if pt <= m.oracle_ts {
+        return Ok(());
+    }
+
+    // TradFi Opening-Auction bad-print circuit breaker: reject unconfirmed >150 bps single-pull jumps
+    let in_auction = auction_votes * 2 >= k;
+    if in_auction && m.oracle_px > 0 && exceeds(px.abs_diff(m.oracle_px), m.oracle_px, spec::AUCTION_MAX_STEP_BPS) {
+        return Err(err(E::Breaker));
+    }
+
+    // TradFi Session sync (open <-> closed internal_band): reset discovery bound anchor on open -> closed flip
+    let want_closed: u64 = if closed_votes * 2 >= k { 1 } else { 0 };
+    if m.session != want_closed {
+        m.session = want_closed;
+        m.bound_up = 0;
+        m.bound_dn = 0;
+        if want_closed == 1 {
+            m.bound_ref = if m.oracle_px > 0 { m.oracle_px } else { px };
+        }
+    }
+
+    // 1) Lazy funding accrual (exact remainder carry)
+    let ds = slot.saturating_sub(m.funding_slot);
+    if ds > 0 && m.funding_rate != 0 && m.oracle_px != 0 {
+        let den = FUNDING_PPB as i128 * m.funding_period as i128;
+        if m.funding_rate.unsigned_abs() < (1 << 26)
+            && m.oracle_px < (1 << 28)
+            && ds < (1 << 8)
+            && m.funding_rem.unsigned_abs() < (1 << 61)
+            && den < (1 << 62)
+        {
+            let num = m.funding_rate * m.oracle_px as i64 * ds as i64 + m.funding_rem;
+            let den = den as i64;
+            m.funding_index = i64c(m.funding_index as i128 + num.div_euclid(den) as i128)?;
+            m.funding_rem = num.rem_euclid(den);
+        } else {
+            let num = m.funding_rate as i128 * m.oracle_px as i128 * ds as i128 + m.funding_rem as i128;
+            m.funding_index = i64c(m.funding_index as i128 + num.div_euclid(den))?;
+            m.funding_rem = num.rem_euclid(den) as i64;
+        }
+    }
+    // 2) Premium TWAP & period roll with TradFi off-hours 0.5x funding dampening
+    m.prem_acc = i64c(m.prem_acc as i128 + m.prem_last as i128 * ds as i128)?;
+    m.prem_slots += ds;
+    if slot >= m.period_start + m.funding_period {
+        m.funding_rate = funding_rate_for_session(m.prem_acc, m.prem_slots, m.session);
+        m.prem_acc = 0;
+        m.prem_slots = 0;
+        m.period_start = slot;
+    }
+    m.funding_slot = slot;
+
+    // 3) Optional book-derived mark EMA & premium sample (skipping read-only OracleSet member AGG accounts)
+    let sh = &a[3..];
+    let book = if sh.is_empty() { None } else { scan_book(sh, pid, &mk, m.n_shards, px, slot, m.impact_notional)? };
+    let (fib, fia, fb, fa, seen_books) = fast_bbo(sh, pid, m, &mk, slot, px, m.impact_notional)?;
+    let need_books: u8 = (m.fast_book[0] != [0; 32]) as u8
+        | (((m.fast_book[1] != [0; 32]) && m.fast_book[1] != m.fast_book[0]) as u8) << 1;
+    let complete =
+        (m.n_shards == 0 || book.is_some()) && seen_books == need_books && (m.n_shards != 0 || need_books != 0);
+    let (ib, ia, sb, sa) = book.unwrap_or((None, None, None, None));
+    let best_b = match (sb, fb) { (Some(x), Some(y)) => Some(x.max(y)), (x, y) => x.or(y) };
+    let best_a = match (sa, fa) { (Some(x), Some(y)) => Some(x.min(y)), (x, y) => x.or(y) };
+    let crossed = matches!((best_b, best_a), (Some(b), Some(a)) if b >= a);
+    let (ib, ia) = if crossed { (None, None) } else { (ib.or(fib), ia.or(fia)) };
+    let (best_b, best_a) = if crossed { (None, None) } else { (best_b, best_a) };
+    if complete && !crossed {
+        let cl = (spec::QUOTE_BAND_BPS as i64) * (FUNDING_PPB as i64 / 10000);
+        m.prem_last = premium_ppb(ib, ia, px).clamp(-cl, cl);
+        let mid = match (best_b, best_a) { (Some(b), Some(a)) => Some((b + a) / 2), _ => None };
+        let (ps, pdev) = (m.event_seq & ((1u64 << 40) - 1), (m.event_seq >> 40) as i64 - (1i64 << 17));
+        let ndev = mid.map_or(0i128, |x| x as i128 - px as i128);
+        let nppm = (ndev * 1_000_000 / px as i128).clamp(-100_000, 100_000) as i64;
+        let used = if ps == 0 || (pdev > 0) != (nppm > 0) || pdev == 0 || nppm == 0 {
+            0i128
+        } else {
+            (if pdev > 0 { pdev.min(nppm) } else { pdev.max(nppm) }) as i128 * px as i128 / 1_000_000
+        };
+        let gap = if ps == 0 { 0 } else { slot.saturating_sub(ps).min(spec::MARK_SAMPLE_MAX_SLOTS) };
+        m.event_seq = (slot & ((1u64 << 40) - 1)) | (((nppm + (1i64 << 17)) as u64) << 40);
+        let (e, _) = mark_from(px, m.mark_ema as i128, gap, Some((px as i128 + used).max(1) as u64), None);
+        let (_, mp) = mark_from(px, e, 0, mid, None);
+        m.mark_ema = i64c(e)?;
+        m.mark_px = mp;
+    } else {
+        let (_, mp) = mark_from(px, m.mark_ema as i128, 0, Some((px as i128 + m.mark_ema as i128).max(1) as u64), None);
+        m.mark_px = mp;
+    }
+
+    m.oracle_px = px;
+    m.oracle_conf = conf_px;
+    m.oracle_slot = slot;
+    m.oracle_ts = pt;
+    apply_bounds(m, px);
     Ok(())
 }

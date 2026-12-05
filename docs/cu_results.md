@@ -24,3 +24,7 @@
 | aggregate OI/fees from 9 shards (crank) | 1770 |
 | liquidate_book (permissionless, 1 chunk into the book, no liquidator capital) | 6184 |
 | exec SL trigger on mark (keeper crank, IOC reduce-only) | 4061 |
+| pull_oracle (Ed25519 single publisher, zero Pyth, zero AGG write-lock) | 1623 |
+| pull_oracle (Ed25519 2-of-3 OracleSet quorum median, zero write-locks) | 2843 |
+| atomic Ed25519 + pull_oracle + place (user-paid gas, 0 SOL protocol) | 3438 |
+| atomic Ed25519 + pull_oracle + IOC fill (user-paid gas, 0 SOL protocol) | 4608 |

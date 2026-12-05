@@ -220,6 +220,7 @@ def get_checks():
         ("et-hlmm.service", probe_hlmm),
         ("et-multi-mm.service", probe_multi_mm),
         ("solator-chart-bridge.service", probe_chart_bridge),
+        ("solator-pull-oracle.service", lambda: probe_unit_and_port("solator-pull-oracle.service", 8789)),
         ("solator-jit-engine.service", lambda: probe_unit_and_port("solator-jit-engine.service", 8910)),
         ("et-rpc-proxy.service", lambda: probe_unit_and_port("et-rpc-proxy.service", 8898)),
         ("et-txsend2.service", lambda: probe_unit_and_port("et-txsend2.service", 8897)),
