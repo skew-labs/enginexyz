@@ -1,0 +1,1160 @@
+{
+ "AAOI": {
+  "binance": "AAOIUSDT",
+  "bitget": "AAOIUSDT",
+  "gate": "AAOI_USDT",
+  "kucoin": "AAOIUSDTM",
+  "okx": "AAOI-USDT-SWAP"
+ },
+ "AAPL": {
+  "binance": "AAPLUSDT",
+  "bitget": "AAPLUSDT",
+  "gate": "AAPL_USDT",
+  "kucoin": "AAPLUSDTM",
+  "okx": "AAPL-USDT-SWAP"
+ },
+ "ACT": {
+  "binance": "ACTUSDT",
+  "bitget": "ACTUSDT",
+  "bybit": "ACTUSDT",
+  "gate": "ACT_USDT",
+  "mexc": "ACT_USDT",
+  "okx": "ACT-USDT-SWAP"
+ },
+ "ALCH": {
+  "binance": "ALCHUSDT",
+  "bitget": "ALCHUSDT",
+  "bybit": "ALCHUSDT",
+  "gate": "ALCH_USDT",
+  "kucoin": "ALCHUSDTM",
+  "mexc": "ALCH_USDT"
+ },
+ "AMAT": {
+  "binance": "AMATUSDT",
+  "bitget": "AMATUSDT",
+  "gate": "AMAT_USDT",
+  "kucoin": "AMATUSDTM",
+  "okx": "AMAT-USDT-SWAP"
+ },
+ "AMD": {
+  "binance": "AMDUSDT",
+  "bitget": "AMDUSDT",
+  "gate": "AMD_USDT",
+  "kucoin": "AMDUSDTM",
+  "okx": "AMD-USDT-SWAP"
+ },
+ "AMZN": {
+  "binance": "AMZNUSDT",
+  "bitget": "AMZNUSDT",
+  "gate": "AMZN_USDT",
+  "kucoin": "AMZNUSDTM",
+  "okx": "AMZN-USDT-SWAP"
+ },
+ "ARC": {
+  "binance": "ARCUSDT",
+  "bitget": "ARCUSDT",
+  "bybit": "ARCUSDT",
+  "gate": "ARC_USDT",
+  "kucoin": "ARCUSDTM"
+ },
+ "ARM": {
+  "binance": "ARMUSDT",
+  "bitget": "ARMUSDT",
+  "gate": "ARM_USDT",
+  "kucoin": "ARMUSDTM",
+  "okx": "ARM-USDT-SWAP"
+ },
+ "ASML": {
+  "binance": "ASMLUSDT",
+  "bitget": "ASMLUSDT",
+  "gate": "ASML_USDT",
+  "kucoin": "ASMLUSDTM",
+  "okx": "ASML-USDT-SWAP"
+ },
+ "AVAAI": {
+  "binance": "AVAAIUSDT",
+  "bybit": "AVAAIUSDT",
+  "gate": "AVAAI_USDT",
+  "kucoin": "AVAAIUSDTM",
+  "mexc": "AVAAI_USDT"
+ },
+ "AVGO": {
+  "binance": "AVGOUSDT",
+  "bitget": "AVGOUSDT",
+  "gate": "AVGO_USDT",
+  "kucoin": "AVGOUSDTM",
+  "okx": "AVGO-USDT-SWAP"
+ },
+ "BABA": {
+  "binance": "BABAUSDT",
+  "bitget": "BABAUSDT",
+  "gate": "BABA_USDT",
+  "kucoin": "BABAUSDTM"
+ },
+ "BAN": {
+  "binance": "BANUSDT",
+  "bitget": "BANUSDT",
+  "bybit": "BANUSDT",
+  "gate": "BAN_USDT",
+  "kucoin": "BANUSDTM",
+  "mexc": "BAN_USDT"
+ },
+ "BB": {
+  "okx": "BB-USDT-SWAP"
+ },
+ "BE": {
+  "binance": "BEUSDT",
+  "bitget": "BEUSDT",
+  "gate": "BE_USDT",
+  "kucoin": "BEUSDTM",
+  "okx": "BE-USDT-SWAP"
+ },
+ "BMNR": {
+  "binance": "BMNRUSDT",
+  "bitget": "BMNRUSDT",
+  "gate": "BMNR_USDT",
+  "kucoin": "BMNRUSDTM",
+  "okx": "BMNR-USDT-SWAP"
+ },
+ "BOME": {
+  "binance": "BOMEUSDT",
+  "bitget": "BOMEUSDT",
+  "bybit": "BOMEUSDT",
+  "gate": "BOME_USDT",
+  "kucoin": "BOMEUSDTM",
+  "mexc": "BOME_USDT",
+  "okx": "BOME-USDT-SWAP"
+ },
+ "BONK": {
+  "gate": "BONK_USDT",
+  "okx": "BONK-USDT-SWAP"
+ },
+ "BOT": {
+  "binance": "BOTUSDT",
+  "bitget": "BOTUSDT",
+  "gate": "BOT_USDT",
+  "kucoin": "BOTUSDTM",
+  "okx": "BOT-USDT-SWAP"
+ },
+ "BRENTOIL": {
+  "mexc": "UKOIL_USDT"
+ },
+ "BTC": {
+  "binance": "BTCUSDT",
+  "bitget": "BTCUSDT",
+  "gate": "BTC_USDT",
+  "kucoin": "XBTUSDTM",
+  "mexc": "BTC_USDT",
+  "okx": "BTC-USDT-SWAP"
+ },
+ "BX": {
+  "binance": "BXUSDT",
+  "bitget": "BXUSDT",
+  "gate": "BX_USDT",
+  "kucoin": "BXUSDTM",
+  "okx": "BX-USDT-SWAP"
+ },
+ "CBRS": {
+  "binance": "CBRSUSDT",
+  "bitget": "CBRSUSDT",
+  "gate": "CBRS_USDT",
+  "kucoin": "CBRSUSDTM",
+  "okx": "CBRS-USDT-SWAP"
+ },
+ "CHILLGUY": {
+  "binance": "CHILLGUYUSDT",
+  "bitget": "CHILLGUYUSDT",
+  "bybit": "CHILLGUYUSDT",
+  "gate": "CHILLGUY_USDT",
+  "kucoin": "CHILLGUYUSDTM",
+  "mexc": "CHILLGUY_USDT"
+ },
+ "CL": {
+  "binance": "CLUSDT",
+  "bitget": "CLUSDT",
+  "gate": "CL_USDT",
+  "kucoin": "CLUSDTM",
+  "mexc": "USOIL_USDT",
+  "okx": "CL-USDT-SWAP"
+ },
+ "COIN": {
+  "binance": "COINUSDT",
+  "bitget": "COINUSDT",
+  "gate": "COIN_USDT",
+  "kucoin": "COINUSDTM",
+  "okx": "COIN-USDT-SWAP"
+ },
+ "COPPER": {
+  "binance": "COPPERUSDT",
+  "bitget": "COPPERUSDT",
+  "gate": "XCU_USDT",
+  "kucoin": "COPPERUSDTM",
+  "mexc": "COPPER_USDT",
+  "okx": "XCU-USDT-SWAP"
+ },
+ "COST": {
+  "binance": "COSTUSDT",
+  "bitget": "COSTUSDT",
+  "gate": "COST_USDT",
+  "kucoin": "COSTUSDTM",
+  "okx": "COST-USDT-SWAP"
+ },
+ "CRCL": {
+  "binance": "CRCLUSDT",
+  "bitget": "CRCLUSDT",
+  "gate": "CRCL_USDT",
+  "kucoin": "CRCLUSDTM",
+  "okx": "CRCL-USDT-SWAP"
+ },
+ "CRWD": {
+  "binance": "CRWDUSDT",
+  "bitget": "CRWDUSDT",
+  "kucoin": "CRWDUSDTM",
+  "okx": "CRWD-USDT-SWAP"
+ },
+ "CRWV": {
+  "binance": "CRWVUSDT",
+  "bitget": "CRWVUSDT",
+  "gate": "CRWV_USDT",
+  "kucoin": "CRWVUSDTM",
+  "okx": "CRWV-USDT-SWAP"
+ },
+ "CXMT": {
+  "binance": "CXMTUSDT",
+  "bitget": "CXMTUSDT",
+  "gate": "CXMT_USDT",
+  "okx": "CXMT-USDT-SWAP"
+ },
+ "DELL": {
+  "binance": "DELLUSDT",
+  "bitget": "DELLUSDT",
+  "gate": "DELL_USDT",
+  "kucoin": "DELLUSDTM",
+  "okx": "DELL-USDT-SWAP"
+ },
+ "DKNG": {
+  "binance": "DKNGUSDT",
+  "bitget": "DKNGUSDT",
+  "gate": "DKNG_USDT",
+  "kucoin": "DKNGUSDTM",
+  "okx": "DKNG-USDT-SWAP"
+ },
+ "DRAM": {
+  "binance": "DRAMUSDT",
+  "bitget": "DRAMUSDT",
+  "gate": "DRAM_USDT",
+  "kucoin": "DRAMUSDTM",
+  "mexc": "DRAM_USDT",
+  "okx": "DRAM-USDT-SWAP"
+ },
+ "EBAY": {
+  "binance": "EBAYUSDT",
+  "bitget": "EBAYUSDT",
+  "gate": "EBAY_USDT"
+ },
+ "ETH": {
+  "binance": "ETHUSDT",
+  "bitget": "ETHUSDT",
+  "gate": "ETH_USDT",
+  "kucoin": "ETHUSDTM",
+  "mexc": "ETH_USDT",
+  "okx": "ETH-USDT-SWAP"
+ },
+ "EUR": {
+  "mexc": "EUR_USDT"
+ },
+ "EWJ": {
+  "binance": "EWJUSDT",
+  "bitget": "EWJUSDT",
+  "gate": "EWJ_USDT",
+  "kucoin": "EWJUSDTM",
+  "mexc": "EWJ_USDT",
+  "okx": "EWJ-USDT-SWAP"
+ },
+ "EWT": {
+  "binance": "EWTUSDT",
+  "bitget": "EWTUSDT",
+  "gate": "EWT_USDT",
+  "mexc": "EWT_USDT",
+  "okx": "EWT-USDT-SWAP"
+ },
+ "EWY": {
+  "binance": "EWYUSDT",
+  "bitget": "EWYUSDT",
+  "gate": "EWY_USDT",
+  "kucoin": "EWYUSDTM",
+  "mexc": "EWY_USDT",
+  "okx": "EWY-USDT-SWAP"
+ },
+ "EWZ": {
+  "binance": "EWZUSDT",
+  "bitget": "EWZUSDT",
+  "gate": "EWZ_USDT",
+  "kucoin": "EWZUSDTM",
+  "mexc": "EWZ_USDT",
+  "okx": "EWZ-USDT-SWAP"
+ },
+ "FARTCOIN": {
+  "binance": "FARTCOINUSDT",
+  "bitget": "FARTCOINUSDT",
+  "bybit": "FARTCOINUSDT",
+  "gate": "FARTCOIN_USDT",
+  "kucoin": "FARTCOINUSDTM",
+  "mexc": "FARTCOIN_USDT",
+  "okx": "FARTCOIN-USDT-SWAP"
+ },
+ "GBP": {
+  "mexc": "GBP_USDT"
+ },
+ "GEV": {
+  "binance": "GEVUSDT",
+  "bitget": "GEVUSDT",
+  "gate": "GEV_USDT",
+  "kucoin": "GEVUSDTM",
+  "okx": "GEV-USDT-SWAP"
+ },
+ "GLW": {
+  "binance": "GLWUSDT",
+  "bitget": "GLWUSDT",
+  "gate": "GLW_USDT",
+  "kucoin": "GLWUSDTM",
+  "okx": "GLW-USDT-SWAP"
+ },
+ "GME": {
+  "binance": "GMEUSDT",
+  "bitget": "GMEUSDT",
+  "gate": "GME_USDT",
+  "kucoin": "GMEUSDTM",
+  "okx": "GME-USDT-SWAP"
+ },
+ "GOAT": {
+  "binance": "GOATUSDT",
+  "bybit": "GOATUSDT",
+  "gate": "GOAT_USDT",
+  "kucoin": "GOATUSDTM",
+  "mexc": "GOAT_USDT"
+ },
+ "GOLD": {
+  "binance": "XAUUSDT",
+  "bitget": "XAUUSDT",
+  "gate": "XAU_USDT",
+  "kucoin": "PAXGUSDTM",
+  "mexc": "XAU_USDT",
+  "okx": "XAU-USDT-SWAP"
+ },
+ "GOOGL": {
+  "binance": "GOOGLUSDT",
+  "bitget": "GOOGLUSDT",
+  "gate": "GOOGL_USDT",
+  "kucoin": "GOOGLUSDTM",
+  "okx": "GOOGL-USDT-SWAP"
+ },
+ "GRIFFAIN": {
+  "binance": "GRIFFAINUSDT",
+  "bitget": "GRIFFAINUSDT",
+  "bybit": "GRIFFAINUSDT",
+  "gate": "GRIFFAIN_USDT",
+  "kucoin": "GRIFFAINUSDTM",
+  "mexc": "GRIFFAIN_USDT"
+ },
+ "HIMS": {
+  "binance": "HIMSUSDT",
+  "gate": "HIMS_USDT",
+  "kucoin": "HIMSUSDTM",
+  "okx": "HIMS-USDT-SWAP"
+ },
+ "HOOD": {
+  "binance": "HOODUSDT",
+  "bitget": "HOODUSDT",
+  "gate": "HOOD_USDT",
+  "kucoin": "HOODUSDTM",
+  "okx": "HOOD-USDT-SWAP"
+ },
+ "HYPE": {
+  "binance": "HYPEUSDT",
+  "bitget": "HYPEUSDT",
+  "gate": "HYPE_USDT",
+  "kucoin": "HYPEUSDTM",
+  "mexc": "HYPE_USDT",
+  "okx": "HYPE-USDT-SWAP"
+ },
+ "HYUNDAI": {
+  "binance": "HYUNDAIUSDT",
+  "bitget": "HYUNDAIUSDT",
+  "gate": "HYUNDAI_USDT",
+  "kucoin": "HYUNDAIUSDTM",
+  "okx": "HYUNDAI-USDT-SWAP"
+ },
+ "IBM": {
+  "binance": "IBMUSDT",
+  "bitget": "IBMUSDT",
+  "gate": "IBM_USDT",
+  "kucoin": "IBMUSDTM",
+  "okx": "IBM-USDT-SWAP"
+ },
+ "INTC": {
+  "binance": "INTCUSDT",
+  "bitget": "INTCUSDT",
+  "gate": "INTC_USDT",
+  "kucoin": "INTCUSDTM",
+  "okx": "INTC-USDT-SWAP"
+ },
+ "IREN": {
+  "binance": "IRENUSDT",
+  "bitget": "IRENUSDT",
+  "gate": "IREN_USDT",
+  "kucoin": "IRENUSDTM",
+  "okx": "IREN-USDT-SWAP"
+ },
+ "JELLYJELLY": {
+  "binance": "JELLYJELLYUSDT",
+  "bybit": "JELLYJELLYUSDT",
+  "gate": "JELLYJELLY_USDT",
+  "kucoin": "JELLYJELLYUSDTM",
+  "mexc": "JELLYJELLY_USDT",
+  "okx": "JELLYJELLY-USDT-SWAP"
+ },
+ "JP225": {
+  "bitget": "JP225USDT",
+  "mexc": "JP225_USDT",
+  "okx": "JP225-USDT-SWAP"
+ },
+ "JTO": {
+  "binance": "JTOUSDT",
+  "bitget": "JTOUSDT",
+  "gate": "JTO_USDT",
+  "kucoin": "JTOUSDTM",
+  "mexc": "JTO_USDT",
+  "okx": "JTO-USDT-SWAP"
+ },
+ "KIOXIA": {
+  "bitget": "KIOXIAUSDT",
+  "gate": "KIOXIA_USDT",
+  "kucoin": "KIOXIAUSDTM",
+  "okx": "KIOXIA-USDT-SWAP"
+ },
+ "KORU": {
+  "binance": "KORUUSDT",
+  "bitget": "KORUUSDT",
+  "gate": "KORU_USDT",
+  "kucoin": "KORUUSDTM",
+  "mexc": "KORU_USDT",
+  "okx": "KORU-USDT-SWAP"
+ },
+ "KR200": {
+  "bitget": "KR200USDT",
+  "okx": "KR200-USDT-SWAP"
+ },
+ "KSTR": {
+  "binance": "KSTRUSDT",
+  "bitget": "KSTRUSDT",
+  "gate": "KSTR_USDT",
+  "kucoin": "KSTRUSDTM",
+  "mexc": "KSTR_USDT",
+  "okx": "KSTR-USDT-SWAP"
+ },
+ "LITE": {
+  "binance": "LITEUSDT",
+  "bitget": "LITEUSDT",
+  "gate": "LITE_USDT",
+  "kucoin": "LITEUSDTM",
+  "okx": "LITE-USDT-SWAP"
+ },
+ "LLY": {
+  "binance": "LLYUSDT",
+  "bitget": "LLYUSDT",
+  "gate": "LLY_USDT",
+  "kucoin": "LLYUSDTM",
+  "okx": "LLY-USDT-SWAP"
+ },
+ "LRCX": {
+  "binance": "LRCXUSDT",
+  "bitget": "LRCXUSDT",
+  "gate": "LRCX_USDT",
+  "kucoin": "LRCXUSDTM",
+  "okx": "LRCX-USDT-SWAP"
+ },
+ "LYTE": {
+  "binance": "LYTEUSDT",
+  "bitget": "LYTEUSDT",
+  "kucoin": "LYTEUSDTM",
+  "mexc": "LYTE_USDT",
+  "okx": "LYTE-USDT-SWAP"
+ },
+ "MELANIA": {
+  "binance": "MELANIAUSDT",
+  "bitget": "MELANIAUSDT",
+  "bybit": "MELANIAUSDT",
+  "gate": "MELANIA_USDT",
+  "kucoin": "MELANIAUSDTM",
+  "mexc": "MELANIA_USDT"
+ },
+ "META": {
+  "binance": "METAUSDT",
+  "bitget": "METAUSDT",
+  "gate": "META_USDT",
+  "kucoin": "METAUSDTM",
+  "okx": "META-USDT-SWAP"
+ },
+ "MEW": {
+  "binance": "MEWUSDT",
+  "bitget": "MEWUSDT",
+  "bybit": "MEWUSDT",
+  "gate": "MEW_USDT",
+  "kucoin": "MEWUSDTM",
+  "mexc": "MEW_USDT",
+  "okx": "MEW-USDT-SWAP"
+ },
+ "MINIMAX": {
+  "binance": "MINIMAXUSDT",
+  "bitget": "MINIMAXUSDT",
+  "gate": "MINIMAX_USDT",
+  "kucoin": "MINIMAXUSDTM",
+  "okx": "MINIMAX-USDT-SWAP"
+ },
+ "MOODENG": {
+  "binance": "MOODENGUSDT",
+  "bitget": "MOODENGUSDT",
+  "bybit": "MOODENGUSDT",
+  "gate": "MOODENG_USDT",
+  "kucoin": "MOODENGUSDTM",
+  "mexc": "MOODENG_USDT",
+  "okx": "MOODENG-USDT-SWAP"
+ },
+ "MRNA": {
+  "binance": "MRNAUSDT",
+  "bitget": "MRNAUSDT",
+  "gate": "MRNA_USDT",
+  "kucoin": "MRNAUSDTM",
+  "okx": "MRNA-USDT-SWAP"
+ },
+ "MRVL": {
+  "binance": "MRVLUSDT",
+  "bitget": "MRVLUSDT",
+  "gate": "MRVL_USDT",
+  "kucoin": "MRVLUSDTM",
+  "okx": "MRVL-USDT-SWAP"
+ },
+ "MSFT": {
+  "binance": "MSFTUSDT",
+  "bitget": "MSFTUSDT",
+  "gate": "MSFT_USDT",
+  "kucoin": "MSFTUSDTM",
+  "okx": "MSFT-USDT-SWAP"
+ },
+ "MSTR": {
+  "binance": "MSTRUSDT",
+  "bitget": "MSTRUSDT",
+  "gate": "MSTR_USDT",
+  "kucoin": "MSTRUSDTM",
+  "okx": "MSTR-USDT-SWAP"
+ },
+ "MU": {
+  "binance": "MUUSDT",
+  "bitget": "MUUSDT",
+  "gate": "MU_USDT",
+  "kucoin": "MUUSDTM",
+  "okx": "MU-USDT-SWAP"
+ },
+ "NATGAS": {
+  "binance": "NATGASUSDT",
+  "bitget": "NATGASUSDT",
+  "gate": "NG_USDT",
+  "kucoin": "NATGASUSDTM",
+  "okx": "NG-USDT-SWAP"
+ },
+ "NBIS": {
+  "binance": "NBISUSDT",
+  "bitget": "NBISUSDT",
+  "gate": "NBIS_USDT",
+  "kucoin": "NBISUSDTM",
+  "okx": "NBIS-USDT-SWAP"
+ },
+ "NET": {
+  "binance": "NETUSDT",
+  "bitget": "NETUSDT",
+  "gate": "NET_USDT",
+  "kucoin": "NETUSDTM",
+  "okx": "NET-USDT-SWAP"
+ },
+ "NFLX": {
+  "binance": "NFLXUSDT",
+  "bitget": "NFLXUSDT",
+  "gate": "NFLX_USDT",
+  "kucoin": "NFLXUSDTM",
+  "okx": "NFLX-USDT-SWAP"
+ },
+ "NOK": {
+  "binance": "NOKUSDT",
+  "gate": "NOK_USDT",
+  "kucoin": "NOKUSDTM",
+  "okx": "NOK-USDT-SWAP"
+ },
+ "NOW": {
+  "binance": "NOWUSDT",
+  "bitget": "NOWUSDT",
+  "gate": "NOW_USDT",
+  "kucoin": "NOWUSDTM",
+  "okx": "NOW-USDT-SWAP"
+ },
+ "NVDA": {
+  "binance": "NVDAUSDT",
+  "bitget": "NVDAUSDT",
+  "gate": "NVDA_USDT",
+  "kucoin": "NVDAUSDTM",
+  "okx": "NVDA-USDT-SWAP"
+ },
+ "ORCL": {
+  "binance": "ORCLUSDT",
+  "bitget": "ORCLUSDT",
+  "gate": "ORCL_USDT",
+  "kucoin": "ORCLUSDTM",
+  "okx": "ORCL-USDT-SWAP"
+ },
+ "OURA": {
+  "binance": "OURAUSDT",
+  "bitget": "OURAUSDT",
+  "kucoin": "OURAUSDTM",
+  "okx": "OURA-USDT-SWAP"
+ },
+ "PALLADIUM": {
+  "binance": "XPDUSDT",
+  "bitget": "XPDUSDT",
+  "gate": "XPD_USDT",
+  "kucoin": "XPDUSDTM",
+  "mexc": "XPD_USDT",
+  "okx": "XPD-USDT-SWAP"
+ },
+ "PENGU": {
+  "binance": "PENGUUSDT",
+  "bitget": "PENGUUSDT",
+  "bybit": "PENGUUSDT",
+  "gate": "PENGU_USDT",
+  "kucoin": "PENGUUSDTM",
+  "mexc": "PENGU_USDT",
+  "okx": "PENGU-USDT-SWAP"
+ },
+ "PIPPIN": {
+  "binance": "PIPPINUSDT",
+  "bitget": "PIPPINUSDT",
+  "bybit": "PIPPINUSDT",
+  "gate": "PIPPIN_USDT",
+  "kucoin": "PIPPINUSDTM",
+  "mexc": "PIPPIN_USDT",
+  "okx": "PIPPIN-USDT-SWAP"
+ },
+ "PLATINUM": {
+  "binance": "XPTUSDT",
+  "bitget": "XPTUSDT",
+  "gate": "XPT_USDT",
+  "kucoin": "XPTUSDTM",
+  "mexc": "XPT_USDT",
+  "okx": "XPT-USDT-SWAP"
+ },
+ "PLTR": {
+  "binance": "PLTRUSDT",
+  "bitget": "PLTRUSDT",
+  "gate": "PLTR_USDT",
+  "kucoin": "PLTRUSDTM",
+  "okx": "PLTR-USDT-SWAP"
+ },
+ "PNUT": {
+  "binance": "PNUTUSDT",
+  "bitget": "PNUTUSDT",
+  "bybit": "PNUTUSDT",
+  "gate": "PNUT_USDT",
+  "kucoin": "PNUTUSDTM",
+  "mexc": "PNUT_USDT",
+  "okx": "PNUT-USDT-SWAP"
+ },
+ "POPCAT": {
+  "binance": "POPCATUSDT",
+  "bitget": "POPCATUSDT",
+  "bybit": "POPCATUSDT",
+  "gate": "POPCAT_USDT",
+  "kucoin": "POPCATUSDTM",
+  "mexc": "POPCAT_USDT",
+  "okx": "POPCAT-USDT-SWAP"
+ },
+ "PUMP": {
+  "binance": "PUMPUSDT",
+  "bitget": "PUMPUSDT",
+  "gate": "PUMP_USDT",
+  "kucoin": "PUMPUSDTM",
+  "okx": "PUMP-USDT-SWAP"
+ },
+ "QCOM": {
+  "binance": "QCOMUSDT",
+  "bitget": "QCOMUSDT",
+  "gate": "QCOM_USDT",
+  "kucoin": "QCOMUSDTM",
+  "okx": "QCOM-USDT-SWAP"
+ },
+ "QNT": {
+  "okx": "QNT-USDT-SWAP"
+ },
+ "RDDT": {
+  "binance": "RDDTUSDT",
+  "bitget": "RDDTUSDT",
+  "gate": "RDDT_USDT",
+  "kucoin": "RDDTUSDTM",
+  "okx": "RDDT-USDT-SWAP"
+ },
+ "RIVN": {
+  "binance": "RIVNUSDT",
+  "gate": "RIVN_USDT",
+  "kucoin": "RIVNUSDTM",
+  "okx": "RIVN-USDT-SWAP"
+ },
+ "RKLB": {
+  "binance": "RKLBUSDT",
+  "bitget": "RKLBUSDT",
+  "gate": "RKLB_USDT",
+  "kucoin": "RKLBUSDTM",
+  "okx": "RKLB-USDT-SWAP"
+ },
+ "SHAZ": {
+  "binance": "SHAZUSDT",
+  "bitget": "SHAZUSDT",
+  "gate": "SHAZ_USDT",
+  "kucoin": "SHAZUSDTM",
+  "okx": "SHAZ-USDT-SWAP"
+ },
+ "SHEIN": {
+  "bitget": "SHEINUSDT",
+  "gate": "SHEIN_USDT",
+  "okx": "SHEIN-USDT-SWAP"
+ },
+ "SILVER": {
+  "binance": "XAGUSDT",
+  "bitget": "XAGUSDT",
+  "gate": "XAG_USDT",
+  "kucoin": "XAGUSDTM",
+  "mexc": "SILVER_USDT",
+  "okx": "XAG-USDT-SWAP"
+ },
+ "SKHX": {
+  "binance": "SKHYNIXUSDT",
+  "bitget": "SKHYNIXUSDT",
+  "gate": "SKHYNIX_USDT",
+  "kucoin": "SKHYNIXUSDTM",
+  "okx": "SKHYNIX-USDT-SWAP"
+ },
+ "SKHY": {
+  "binance": "SKHYUSDT",
+  "bitget": "SKHYUSDT",
+  "gate": "SKHY_USDT",
+  "kucoin": "SKHYUSDTM",
+  "okx": "SKHY-USDT-SWAP"
+ },
+ "SMH": {
+  "binance": "SMHUSDT",
+  "bitget": "SMHUSDT",
+  "gate": "SMH_USDT",
+  "kucoin": "SMHUSDTM",
+  "mexc": "SMH_USDT",
+  "okx": "SMH-USDT-SWAP"
+ },
+ "SMSN": {
+  "binance": "SAMSUNGUSDT",
+  "bitget": "SAMSUNGUSDT",
+  "gate": "SAMSUNG_USDT",
+  "kucoin": "SAMSUNGUSDTM",
+  "okx": "SAMSUNG-USDT-SWAP"
+ },
+ "SNDK": {
+  "binance": "SNDKUSDT",
+  "bitget": "SNDKUSDT",
+  "gate": "SNDK_USDT",
+  "kucoin": "SNDKUSDTM",
+  "okx": "SNDK-USDT-SWAP"
+ },
+ "SNXX": {
+  "binance": "SNXXUSDT",
+  "bitget": "SNXXUSDT",
+  "gate": "SNXX_USDT",
+  "kucoin": "SNXXUSDTM",
+  "mexc": "SNXX_USDT",
+  "okx": "SNXX-USDT-SWAP"
+ },
+ "SOFTBANK": {
+  "bitget": "SOFTBANKUSDT",
+  "gate": "SOFTBANK_USDT",
+  "okx": "SOFTBANK-USDT-SWAP"
+ },
+ "SOL": {
+  "binance": "SOLUSDT",
+  "bitget": "SOLUSDT",
+  "gate": "SOL_USDT",
+  "kucoin": "SOLUSDTM",
+  "mexc": "SOL_USDT",
+  "okx": "SOL-USDT-SWAP"
+ },
+ "SOXL": {
+  "binance": "SOXLUSDT",
+  "bitget": "SOXLUSDT",
+  "gate": "SOXL_USDT",
+  "kucoin": "SOXLUSDTM",
+  "mexc": "SOXL_USDT",
+  "okx": "SOXL-USDT-SWAP"
+ },
+ "SP500": {
+  "bitget": "SP500USDT",
+  "gate": "SPX500_USDT",
+  "mexc": "SPX500_USDT",
+  "okx": "US500-USDT-SWAP"
+ },
+ "SPCX": {
+  "binance": "SPCXUSDT",
+  "bitget": "SPCXUSDT",
+  "gate": "SPCX_USDT",
+  "kucoin": "SPCXUSDTM",
+  "okx": "SPCX-USDT-SWAP"
+ },
+ "STRC": {
+  "binance": "STRCUSDT",
+  "bitget": "STRCUSDT",
+  "gate": "STRC_USDT",
+  "kucoin": "STRCUSDTM",
+  "okx": "STRC-USDT-SWAP"
+ },
+ "SWARMS": {
+  "binance": "SWARMSUSDT",
+  "gate": "SWARMS_USDT",
+  "kucoin": "SWARMSUSDTM",
+  "mexc": "SWARMS_USDT"
+ },
+ "TLT": {
+  "bitget": "TLTUSDT",
+  "gate": "TLT_USDT",
+  "mexc": "TLT_USDT",
+  "okx": "TLT-USDT-SWAP"
+ },
+ "TRUMP": {
+  "binance": "TRUMPUSDT",
+  "bitget": "TRUMPUSDT",
+  "bybit": "TRUMPUSDT",
+  "gate": "TRUMP_USDT",
+  "kucoin": "TRUMPUSDTM",
+  "okx": "TRUMP-USDT-SWAP"
+ },
+ "TSLA": {
+  "binance": "TSLAUSDT",
+  "bitget": "TSLAUSDT",
+  "gate": "TSLA_USDT",
+  "kucoin": "TSLAUSDTM",
+  "okx": "TSLA-USDT-SWAP"
+ },
+ "TSM": {
+  "binance": "TSMUSDT",
+  "bitget": "TSMUSDT",
+  "gate": "TSM_USDT",
+  "kucoin": "TSMUSDTM",
+  "okx": "TSM-USDT-SWAP"
+ },
+ "TWST": {
+  "binance": "TWSTUSDT",
+  "bitget": "TWSTUSDT",
+  "gate": "TWST_USDT",
+  "okx": "TWST-USDT-SWAP"
+ },
+ "UMC": {
+  "gate": "UMC_USDT"
+ },
+ "UNITREE": {
+  "binance": "UNITREEUSDT",
+  "bitget": "UNITREEUSDT",
+  "gate": "UNITREE_USDT",
+  "mexc": "UNITREE_USDT",
+  "okx": "UNITREE-USDT-SWAP"
+ },
+ "URNM": {
+  "binance": "URNMUSDT",
+  "bitget": "URNMUSDT",
+  "gate": "URNM_USDT",
+  "kucoin": "URNMUSDTM",
+  "mexc": "URNM_USDT",
+  "okx": "URNM-USDT-SWAP"
+ },
+ "USAR": {
+  "binance": "USARUSDT",
+  "bitget": "USARUSDT",
+  "gate": "USAR_USDT",
+  "kucoin": "USARUSDTM",
+  "okx": "USAR-USDT-SWAP"
+ },
+ "USELESS": {
+  "binance": "USELESSUSDT",
+  "bitget": "USELESSUSDT",
+  "bybit": "USELESSUSDT",
+  "gate": "USELESS_USDT",
+  "kucoin": "USELESSUSDTM",
+  "mexc": "USELESS_USDT",
+  "okx": "USELESS-USDT-SWAP"
+ },
+ "WDC": {
+  "binance": "WDCUSDT",
+  "bitget": "WDCUSDT",
+  "gate": "WDC_USDT",
+  "kucoin": "WDCUSDTM",
+  "okx": "WDC-USDT-SWAP"
+ },
+ "WIF": {
+  "binance": "WIFUSDT",
+  "bitget": "WIFUSDT",
+  "gate": "WIF_USDT",
+  "kucoin": "WIFUSDTM",
+  "mexc": "WIF_USDT",
+  "okx": "WIF-USDT-SWAP"
+ },
+ "XBI": {
+  "binance": "XBIUSDT",
+  "bitget": "XBIUSDT",
+  "gate": "XBI_USDT",
+  "mexc": "XBI_USDT",
+  "okx": "XBI-USDT-SWAP"
+ },
+ "XLE": {
+  "binance": "XLEUSDT",
+  "bitget": "XLEUSDT",
+  "gate": "XLE_USDT",
+  "kucoin": "XLEUSDTM",
+  "mexc": "XLE_USDT",
+  "okx": "XLE-USDT-SWAP"
+ },
+ "ZEREBRO": {
+  "binance": "ZEREBROUSDT",
+  "bybit": "ZEREBROUSDT",
+  "gate": "ZEREBRO_USDT",
+  "kucoin": "ZEREBROUSDTM",
+  "mexc": "ZEREBRO_USDT"
+ },
+ "ZHIPU": {
+  "binance": "ZHIPUUSDT",
+  "bitget": "ZHIPUUSDT",
+  "gate": "ZHIPU_USDT",
+  "kucoin": "ZHIPUUSDTM",
+  "okx": "ZHIPU-USDT-SWAP"
+ },
+ "ZM": {
+  "binance": "ZMUSDT",
+  "bitget": "ZMUSDT",
+  "gate": "ZM_USDT",
+  "kucoin": "ZMUSDTM",
+  "okx": "ZM-USDT-SWAP"
+ },
+ "kBONK": {
+  "binance": "1000BONKUSDT",
+  "bitget": "1000BONKUSDT",
+  "bybit": "1000BONKUSDT",
+  "kucoin": "1000BONKUSDTM",
+  "mexc": "1000BONK_USDT"
+ },
+ "XRP": {
+  "binance": "XRPUSDT",
+  "bybit": "XRPUSDT",
+  "okx": "XRP-USDT-SWAP",
+  "gate": "XRP_USDT"
+ },
+ "BNB": {
+  "binance": "BNBUSDT",
+  "bybit": "BNBUSDT",
+  "okx": "BNB-USDT-SWAP",
+  "gate": "BNB_USDT"
+ },
+ "DOGE": {
+  "binance": "DOGEUSDT",
+  "bybit": "DOGEUSDT",
+  "okx": "DOGE-USDT-SWAP",
+  "gate": "DOGE_USDT"
+ },
+ "SUI": {
+  "binance": "SUIUSDT",
+  "bybit": "SUIUSDT",
+  "okx": "SUI-USDT-SWAP",
+  "gate": "SUI_USDT"
+ },
+ "AVAX": {
+  "binance": "AVAXUSDT",
+  "bybit": "AVAXUSDT",
+  "okx": "AVAX-USDT-SWAP",
+  "gate": "AVAX_USDT"
+ },
+ "LINK": {
+  "binance": "LINKUSDT",
+  "bybit": "LINKUSDT",
+  "okx": "LINK-USDT-SWAP",
+  "gate": "LINK_USDT"
+ },
+ "AAVE": {
+  "binance": "AAVEUSDT",
+  "bybit": "AAVEUSDT",
+  "okx": "AAVE-USDT-SWAP",
+  "gate": "AAVE_USDT"
+ },
+ "ADA": {
+  "binance": "ADAUSDT",
+  "bybit": "ADAUSDT",
+  "okx": "ADA-USDT-SWAP",
+  "gate": "ADA_USDT"
+ },
+ "LTC": {
+  "binance": "LTCUSDT",
+  "bybit": "LTCUSDT",
+  "okx": "LTC-USDT-SWAP",
+  "gate": "LTC_USDT"
+ },
+ "UNI": {
+  "binance": "UNIUSDT",
+  "bybit": "UNIUSDT",
+  "okx": "UNI-USDT-SWAP",
+  "gate": "UNI_USDT"
+ },
+ "ARB": {
+  "binance": "ARBUSDT",
+  "bybit": "ARBUSDT",
+  "okx": "ARB-USDT-SWAP",
+  "gate": "ARB_USDT"
+ },
+ "OP": {
+  "binance": "OPUSDT",
+  "bybit": "OPUSDT",
+  "okx": "OP-USDT-SWAP",
+  "gate": "OP_USDT"
+ },
+ "APT": {
+  "binance": "APTUSDT",
+  "bybit": "APTUSDT",
+  "okx": "APT-USDT-SWAP",
+  "gate": "APT_USDT"
+ },
+ "NEAR": {
+  "binance": "NEARUSDT",
+  "bybit": "NEARUSDT",
+  "okx": "NEAR-USDT-SWAP",
+  "gate": "NEAR_USDT"
+ },
+ "ENA": {
+  "binance": "ENAUSDT",
+  "bybit": "ENAUSDT",
+  "okx": "ENA-USDT-SWAP",
+  "gate": "ENA_USDT"
+ },
+ "TAO": {
+  "binance": "TAOUSDT",
+  "bybit": "TAOUSDT",
+  "okx": "TAO-USDT-SWAP",
+  "gate": "TAO_USDT"
+ },
+ "ONDO": {
+  "binance": "ONDOUSDT",
+  "bybit": "ONDOUSDT",
+  "okx": "ONDO-USDT-SWAP",
+  "gate": "ONDO_USDT"
+ },
+ "TRX": {
+  "binance": "TRXUSDT",
+  "bybit": "TRXUSDT",
+  "okx": "TRX-USDT-SWAP",
+  "gate": "TRX_USDT"
+ },
+ "WLD": {
+  "binance": "WLDUSDT",
+  "bybit": "WLDUSDT",
+  "okx": "WLD-USDT-SWAP",
+  "gate": "WLD_USDT"
+ },
+ "DOT": {
+  "binance": "DOTUSDT",
+  "bybit": "DOTUSDT",
+  "okx": "DOT-USDT-SWAP",
+  "gate": "DOT_USDT"
+ },
+ "BCH": {
+  "binance": "BCHUSDT",
+  "bybit": "BCHUSDT",
+  "okx": "BCH-USDT-SWAP",
+  "gate": "BCH_USDT"
+ },
+ "INJ": {
+  "binance": "INJUSDT",
+  "bybit": "INJUSDT",
+  "okx": "INJ-USDT-SWAP",
+  "gate": "INJ_USDT"
+ },
+ "SEI": {
+  "binance": "SEIUSDT",
+  "bybit": "SEIUSDT",
+  "okx": "SEI-USDT-SWAP",
+  "gate": "SEI_USDT"
+ },
+ "ATOM": {
+  "binance": "ATOMUSDT",
+  "bybit": "ATOMUSDT",
+  "okx": "ATOM-USDT-SWAP",
+  "gate": "ATOM_USDT"
+ },
+ "LDO": {
+  "binance": "LDOUSDT",
+  "bybit": "LDOUSDT",
+  "okx": "LDO-USDT-SWAP",
+  "gate": "LDO_USDT"
+ },
+ "CRV": {
+  "binance": "CRVUSDT",
+  "bybit": "CRVUSDT",
+  "okx": "CRV-USDT-SWAP",
+  "gate": "CRV_USDT"
+ },
+ "PENDLE": {
+  "binance": "PENDLEUSDT",
+  "bybit": "PENDLEUSDT",
+  "okx": "PENDLE-USDT-SWAP",
+  "gate": "PENDLE_USDT"
+ },
+ "ZEC": {
+  "binance": "ZECUSDT",
+  "bybit": "ZECUSDT",
+  "okx": "ZEC-USDT-SWAP",
+  "gate": "ZEC_USDT"
+ },
+ "ZRO": {
+  "binance": "ZROUSDT",
+  "bybit": "ZROUSDT",
+  "okx": "ZRO-USDT-SWAP",
+  "gate": "ZRO_USDT"
+ },
+ "JUP": {
+  "binance": "JUPUSDT",
+  "bybit": "JUPUSDT",
+  "okx": "JUP-USDT-SWAP",
+  "gate": "JUP_USDT"
+ },
+ "STX": {
+  "binance": "STXUSDT",
+  "bybit": "STXUSDT",
+  "okx": "STX-USDT-SWAP",
+  "gate": "STX_USDT"
+ },
+ "TIA": {
+  "binance": "TIAUSDT",
+  "bybit": "TIAUSDT",
+  "okx": "TIA-USDT-SWAP",
+  "gate": "TIA_USDT"
+ },
+ "kPEPE": {
+  "binance": "1000PEPEUSDT",
+  "bybit": "1000PEPEUSDT",
+  "okx": "PEPE-USDT-SWAP",
+  "bitget": "PEPEUSDT",
+  "gate": "PEPE_USDT",
+  "kucoin": "PEPEUSDTM",
+  "mexc": "PEPE_USDT"
+ },
+ "STRK": {
+  "binance": "STRKUSDT",
+  "bybit": "STRKUSDT",
+  "okx": "STRK-USDT-SWAP",
+  "gate": "STRK_USDT"
+ }
+}
