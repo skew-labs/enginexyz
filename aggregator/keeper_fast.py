@@ -156,7 +156,7 @@ def uni():
     e = [v[0] for (t, s), v in LAT.items() if t == "ETH" and time.time() - v[3] < 30]
     return S.uniswap([t for t in T if t in S.UNI], {"ETH": statistics.median(e) if e else None})
 
-# ---------------- Rust 9-Venue Multi-Oracle (everytick-oracle :8787) + trade.xyz TradFi Composite Engine ----------------
+# Multi-venue oracle endpoint and synthetic off-hours composite config
 RUST_ORACLE_URL = E("RUST_ORACLE_URL", "http://127.0.0.1:8787/prices")
 RUST_TO_SOLATOR = {
     "SAMSUNG": "SMSN",
@@ -201,7 +201,7 @@ def _load_comp_state():
     return _COMP_STATE["data"]
 
 def poll_rust_oracle():
-    """Fetch 133 multi-venue markets from local Rust everytick-oracle (:8787, 9 live WS exchanges, zero Pyth)."""
+    """Fetch multi-venue prices from the local oracle feed."""
     try:
         req = urllib.request.Request(RUST_ORACLE_URL, headers={"user-agent": "solator-keeper"})
         d = json.loads(urllib.request.urlopen(req, timeout=1.5).read())
@@ -239,10 +239,10 @@ def poll_rust_oracle():
                 elif px > 0 and int(m.get("age_ms") or 99999) < 15000:
                     # Single-venue fresh Rust oracle (e.g. ANT, EURUSD): pair with local HL mid below for 2-venue consensus
                     put(sym, "rust-multi-oracle-mark", px, 1.0, {"src": f"rust-oracle-1v({mode})", "ts": now_t, "n_venues": max(1, nv)}, now_t)
-        # Zero-429 local trade.xyz / HL mid feed written every 1s by hl_mirror_mm.py -> covers ALL 129 TradFi equities/FX (SMCI, PANW, SNOW, TQQQ, SOXS, TTWO, WULF, EUR, ANT)!
+        # Local orderbook mid fallback for equities lacking direct WS venues
         try:
             _hm_path = "/run/etpx/hl_mids.json"
-            _hb_path = "/opt/et-restore/mm2/hl_book_cache_v2.json"
+            _hb_path = E("BOOK_CACHE", "hl_book_cache.json")
             _hm_map = {}
             if os.path.exists(_hm_path) and (now_t - os.path.getmtime(_hm_path)) <= 20.0:
                 _hm_map = (json.load(open(_hm_path, "r", encoding="utf-8")).get("mids") or {})
@@ -278,7 +278,6 @@ async def rust_oracle_loop():
         await asyncio.sleep(0.5)
 
 def _hl_fallback(fn):
-    # Skip redundant Hyperliquid REST polling when Rust multi-oracle WS is live (<15s) -> eliminates HTTP 429 storms!
     if time.time() - RUST_OK_TS[0] < 15.0:
         return {}
     return fn()
@@ -325,8 +324,7 @@ def compute(now):
         # publish time = when the data was seen (median over the sources), not when it is posted: a feed that stops
         # updating ages on-chain instead of being re-stamped as fresh
         out[t] = (r, info.get("n"), newest[t], statistics.median(recvs[t]) if recvs[t] else 0, fastn[t])
-    # Trade.xyz-Parity Multi-Oracle & TradFi Off-Hours Composite Engine (ZERO Pyth, ZERO Phoenix single-book proxy!)
-    # 1. Direct Rust 9-venue multi-oracle override when Rust has >=2 live venues and is fresh (<10s)
+    # Apply discovery-bound EMA clamp during off-hours on single-equity feeds
     import math as _m
     _comp_out = {}
     _rust_fresh = (now - RUST_OK_TS[0]) <= 10.0

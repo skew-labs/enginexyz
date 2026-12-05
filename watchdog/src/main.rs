@@ -1,7 +1,4 @@
-// Self-healing liveness supervisor for enginexyz runtime daemons.
-// Detects silent stalls (stale oracle outputs, unpriced markets, frozen quote ladders,
-// unresponsive HTTP/RPC sockets) in addition to hard process exits.
-// Zero external dependencies; std-only.
+// Liveness supervisor for runtime units and HTTP/RPC checks.
 
 use std::collections::HashMap;
 use std::env;

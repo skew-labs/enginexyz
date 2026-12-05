@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""
-Solator Self-Healing Liveness Watchdog Engine (/opt/solator/bin/solator_watchdog.py)
-
-Detects BOTH hard crashes AND silent liveness stalls (frozen oracle feeds, unpriced markets,
-chain_age_s drift, stale quote ladders, frozen chart bridge, dead local HTTP/RPC endpoints)
-and auto-recovers affected units with 2-strike hysteresis, exponential cooldown, hourly
-circuit-breaker caps, atomic JSON telemetry (/run/etpx/watchdog_status.json), and JSONL
-incident logs (/var/log/solator-watchdog.jsonl).
-
-Role modes:
-  - WATCHDOG_ROLE=et-web  : supervises full TradFi + UI stack on Tokyo et-web
-  - WATCHDOG_ROLE=et-node : supervises ONLY solator-ui.service on Frankfurt et-node
-                            (NEVER touches everytick/rvbot/everytick-maker/agave-rpc!)
-"""
+"""Systemd liveness supervisor for engine daemons and local RPC/HTTP checks."""
 import json
 import os
 import re
@@ -152,7 +139,7 @@ def probe_hlmm():
     mids_age = file_age_s("/run/etpx/hl_mids.json")
     if mids_age > 35:
         return False, f"hl_mids_stale {mids_age:.1f}s"
-    cache_age = file_age_s("/opt/et-restore/mm2/hl_book_cache_v2.json")
+    cache_age = file_age_s(os.environ.get("BOOK_CACHE", "hl_book_cache.json"))
     if cache_age > 180:
         return False, f"book_cache_stale {cache_age:.0f}s"
     return True, f"ok mids_age={mids_age:.1f}s cache_age={cache_age:.0f}s"

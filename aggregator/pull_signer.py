@@ -1,12 +1,5 @@
-#!/opt/everytick-venv/bin/python
-"""
-Zero-Pyth Pull-Oracle Ed25519 Signer Service (/opt/et-restore/aggregator/pull_signer.py).
-
-Serves fresh Ed25519-signed 72-byte `etpull01` packets on demand over local HTTP (:8789)
-backed by our 9-venue Rust multi-oracle + trade.xyz-parity TradFi composite (/run/etpx/tradfi_composite.json
-and /run/etpx/et_fair.json). Traders, liquidators, and cranks prepend the returned Ed25519 + IX_PULL_ORACLE
-instructions to their own transactions so protocol oracle gas spend approaches 0 SOL.
-"""
+#!/usr/bin/env python3
+"""On-demand Ed25519 oracle packet signer for IX_PULL_ORACLE."""
 import base64
 import json
 import os
@@ -34,10 +27,10 @@ PULL_FLAG_AUCTION = 1 << 1
 
 BIND_HOST = os.environ.get("PULL_BIND_HOST", "127.0.0.1")
 BIND_PORT = int(os.environ.get("PULL_BIND_PORT", "8789"))
-STATE_PATH = Path(os.environ.get("STATE_JSON", "/opt/et-restore/devnet/state-v2.json"))
+STATE_PATH = Path(os.environ.get("STATE_JSON", "state.json"))
 FAIR_PATH = Path(os.environ.get("FAIR_FILE", "/run/etpx/et_fair.json"))
 COMP_PATH = Path(os.environ.get("COMP_FILE", "/run/etpx/tradfi_composite.json"))
-KEY_PATH = os.environ.get("PULL_SIGNER_KEY", "/opt/et-restore/keys/keeper.json")
+KEY_PATH = os.environ.get("PULL_SIGNER_KEY", "oracle.json")
 
 CRYPTO_BASES = {
     "BTC", "ETH", "SOL", "HYPE", "XRP", "BNB", "DOGE", "SUI", "AVAX", "LINK", "AAVE",

@@ -1,14 +1,4 @@
-"""
-Solator Institutional TradFi Perpetual Futures Engine Core (/opt/solator/lib/tradfi_engine.py)
-
-Provides:
-1. DST-aware global exchange session calendars (NYSE/NASDAQ ET, CME Globex ET, KRX KST, TSE JST incl. lunch, TWSE CST, FX 24x5).
-2. US / global major market holiday detection (routes weekday holidays into synthetic discovery regime).
-3. Opening-Auction Gap Guard (first 5 minutes after cash open -> 2.2x spread, 0.45x clip).
-4. Asset-class microstructure profiles (FX 50x, Index Futures, Commodities/Energy, US/Asian Equities, 3x Leveraged / High-Beta Isolated-Only).
-5. Stateful Outlier / Bad-Print Circuit Breaker (rejects unconfirmed single-tick odd-lot spikes).
-6. 6-tier TradFi JIT risk classification + live telemetry summary.
-"""
+"""DST-aware TradFi exchange calendars, auction guards, and outlier filters."""
 import datetime
 import time
 from typing import Dict, Tuple
