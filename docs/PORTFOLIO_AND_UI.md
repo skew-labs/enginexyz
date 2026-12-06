@@ -1,7 +1,7 @@
 # Portfolio & Trading Terminal Specification
 
 **Updated:** 6 December 2026  
-**Live Routes:** `/trade`, `/portfolio`, `/leaderboard`, `/points`, `/docs`, `/terms`, `/privacy`, `/changelog`, `/support`
+**Live Routes:** `/trade`, `/portfolio`, `/leaderboard`, `/docs`, `/terms`, `/privacy`, `/changelog`, `/support`
 
 ## 1. Institutional Portfolio Dashboard (`/portfolio`)
 
