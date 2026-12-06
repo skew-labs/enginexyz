@@ -68,6 +68,16 @@ order ends when its slices or its quantity run out.
 Hourly, on the oracle price, accrued every slot. Rate = average premium + clamp(interest - premium, +-0.05%), interest 0.01%
 per 8 hours, capped at 0.5% an hour. The period is counted in slots (9,000), so it is an hour only while slots are 400 ms.
 
+During TradFi off-hours and weekend closures, the engine applies **0.5× off-hours funding damping** alongside **±5.0%
+session bounds** and the **auction step guard** to protect against thin off-hours dislocations and cash-market reopen gaps.
+
+## Pull-Oracle & Execution Protection
+
+- **Zero-Pyth Ed25519 Pull-Oracle (`IX 98`):** Signed multi-venue composite oracle updates can be verified atomically inside
+  the taker transaction via Ed25519 signature verification without external Pyth account dependencies.
+- **Market Slippage Cushion:** UI market orders on Devnet attach a protective `1.8%` slippage cushion against FastBook slabs
+  so orders fill deterministically without reverting on sub-second oracle re-quotes.
+
 ## Not there yet
 
 - No acknowledgement event per order (assigned id, skipped / rested / filled). A client learns a skip from the book.
