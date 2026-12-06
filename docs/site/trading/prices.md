@@ -12,7 +12,7 @@ Solator strictly separates three independent price feeds across both execution a
 
 ## Rust 10-Venue Liquidity-Weighted Composite Oracle (Devnet TradFi)
 
-All 38 Devnet TradFi markets are priced by Solator's dedicated Rust multi-venue oracle engine:
+All 37 Devnet TradFi markets are priced by Solator's dedicated Rust multi-venue oracle engine:
 
 1. **10-venue aggregation**: Continuously ingests real-time quotes across 10 independent market-data and liquidity venues, rejecting stale ticks and statistical outliers via liquidity-weighted trimmed median.
 2. **Zero-Pyth Ed25519 Pull-Oracle (`IX 98`)**: Cryptographically signed oracle attestations can be verified directly inside Solana transactions without external Pyth feed dependencies.

@@ -6,20 +6,20 @@
 
 ---
 
-## 1. Market Catalog (103 TradFi Perpetual Markets)
+## 1. Market Catalog (102 TradFi Perpetual Markets)
 
-Solator lists **103 Traditional Finance perpetual futures** spanning four asset classes across two execution venues:
+Solator lists **102 Traditional Finance perpetual futures** spanning four asset classes across two execution venues:
 
 | Category | Markets | Representative Symbols |
 |---|---|---|
 | **Stocks** | 78 | `NVDA`, `TSLA`, `AAPL`, `MSFT`, `GOOGL`, `AMZN`, `META`, `AMD`, `PLTR`, `COIN`, `MSTR`, `SMSN`, `HYUNDAI`, `SOFTBANK` |
-| **Indices** | 12 | `SP500`, `QQQ`, `US30`, `US2K`, `KR200`, `JP225`, `XYZ100`, `TQQQ`, `ET100`, `MAG5`, `AI5`, `SEMI4` |
+| **Indices** | 11 | `SP500`, `QQQ`, `US30`, `US2K`, `KR200`, `JP225`, `TQQQ`, `ET100`, `MAG5`, `AI5`, `SEMI4` |
 | **Commodities** | 9 | `GOLD`, `SILVER`, `CL`, `BRENTOIL`, `NATGAS`, `COPPER`, `PLATINUM`, `PALLADIUM`, `HO` |
 | **FX** | 4 | `EUR`, `JPY`, `GBP`, `DXI` |
 
 ### Execution Venues
 - **Solana Mainnet Venue (65 markets):** Live Mainnet orderbooks settled in real `USDC` and 7-asset multi-collateral (`USDC`, `SOL`, `cbBTC`, `JitoSOL`, `hSOL`, `wETH`, `wHYPE`).
-- **Solana Devnet Venue (38 markets):** Solator's native Pinocchio on-chain CLOB (`7AY437YN1dupEhyahmKAQ6KTRm4nVx52BdyVzTcJbuRZ`), backed by test USDC (zero monetary value) and priced by Solator's Rust 10-venue Liquidity-Weighted Composite Oracle.
+- **Solana Devnet Venue (37 markets):** Solator's native Pinocchio on-chain CLOB (`7AY437YN1dupEhyahmKAQ6KTRm4nVx52BdyVzTcJbuRZ`), backed by test USDC (zero monetary value) and priced by Solator's Rust 10-venue Liquidity-Weighted Composite Oracle.
 
 ---
 

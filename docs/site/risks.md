@@ -11,7 +11,7 @@ Trading perpetual futures involves substantial risk of loss and is not suitable 
 
 ## 2. Devnet test-network risk
 
-- **Zero monetary value.** Solator's **38 Devnet TradFi Perpetuals** and Percolator markets use test USDC on Solana Devnet with zero monetary value. Devnet state may be upgraded, paused, or reset without prior notice.
+- **Zero monetary value.** Solator's **37 Devnet TradFi Perpetuals** and Percolator markets use test USDC on Solana Devnet with zero monetary value. Devnet state may be upgraded, paused, or reset without prior notice.
 - **Audit status.** Solator's native Pinocchio Devnet program includes internal reviews, Kani formal invariant proofs, and LiteSVM integration tests, but **has not yet completed an external third-party security audit**.
 - **Upgrade authority.** Program upgrades are governed by timelocked multisig controls (`guard/`), though Devnet deployments may be iterated rapidly during engineering releases.
 

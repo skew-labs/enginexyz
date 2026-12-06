@@ -1,13 +1,13 @@
 # What Solator is
 
-Solator is a Solana-native TradFi perpetual futures exchange unifying **103 Traditional Finance perpetual markets** across Equities (78), Indices (12), Commodities (9), and FX (4) in a single non-custodial trading terminal.
+Solator is a Solana-native TradFi perpetual futures exchange unifying **102 Traditional Finance perpetual markets** across Equities (78), Indices (11), Commodities (9), and FX (4) in a single non-custodial trading terminal.
 
 ## Hybrid execution architecture
 
 Solator operates two complementary on-chain venues under one unified interface and portfolio:
 
 - **Solana Mainnet TradFi Perpetuals (65 markets).** Live Mainnet orderbook execution settled on Solana Mainnet with **7-asset multi-collateral margin** (`USDC`, `SOL`, `cbBTC`, `JitoSOL`, `hSOL`, `wETH`, `wHYPE`), volume-tiered fees (`0.035% Taker / 0.005% Maker` at Tier 0), separated `Last / Mark / Index` chart streams, and delegated 1-Click Session Keys.
-- **Solana Devnet TradFi Perpetuals (38 markets).** Powered by Solator's open-source Pinocchio on-chain CLOB (`7AY437YN1dupEhyahmKAQ6KTRm4nVx52BdyVzTcJbuRZ`), backed by a **Rust 10-venue Liquidity-Weighted Composite Oracle Engine**, zero-Pyth Ed25519 Pull-Oracle (`IX 98`), 12-lane multi-RPC submission pool, and historical OHLCV continuity from January 2026 onward.
+- **Solana Devnet TradFi Perpetuals (37 markets).** Powered by Solator's open-source Pinocchio on-chain CLOB (`7AY437YN1dupEhyahmKAQ6KTRm4nVx52BdyVzTcJbuRZ`), backed by a **Rust 10-venue Liquidity-Weighted Composite Oracle Engine**, zero-Pyth Ed25519 Pull-Oracle (`IX 98`), 12-lane multi-RPC submission pool, and historical OHLCV continuity from January 2026 onward.
 
 ## Core properties
 

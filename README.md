@@ -6,7 +6,7 @@ Perpetual futures orderbook, multi-venue TradFi oracle engine, and exchange rule
 
 Architecture, execution rules, oracle specifications, and live site documentation are maintained under [`docs/`](docs/):
 
-- **[Exchange Rulebook (규정집)](docs/EXCHANGE_RULES.md)** — 103 TradFi markets (`65 Mainnet` + `38 Devnet`), Tier 0–5 fee schedule, 7-asset multi-collateral & margin floors, liquidations/ADL, funding, and legal summaries
+- **[Exchange Rulebook (규정집)](docs/EXCHANGE_RULES.md)** — 102 TradFi markets (`65 Mainnet` + `37 Devnet`), Tier 0–5 fee schedule, 7-asset multi-collateral & margin floors, liquidations/ADL, funding, and legal summaries
 - **[Architecture](docs/ARCHITECTURE.md)** — Pinocchio zero-copy program design, account layouts, and safety invariants
 - **[Fast Path (`Slab` & `FastBook`)](docs/FAST_PATH.md)** — Pegged maker slabs and atomic hybrid matching
 - **[Order Rules](docs/ORDER_RULES.md)** — Matching priority, flags (`POST_ONLY`, `REDUCE_ONLY`, `IOC`, `FOK`, `ALO_SLIDE`, `IF_CANCELLED`), triggers, TWAP, and off-hours funding damping

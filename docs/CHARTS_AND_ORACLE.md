@@ -21,7 +21,7 @@ Solator strictly isolates three independent candle streams across every timefram
 
 ## 2. Rust 10-Venue Liquidity-Weighted Composite Oracle (Devnet TradFi)
 
-All 38 Devnet TradFi markets are priced continuously by Solator's multi-venue Rust oracle engine:
+All 37 Devnet TradFi markets are priced continuously by Solator's multi-venue Rust oracle engine:
 
 1. **10-Venue Ingestion:** Pulls real-time quotes across 10 independent market-data and liquidity venues in parallel.
 2. **Liquidity-Weighted Trimmed Median:** Weights active venues by liquidity reliability and rejects stale ticks (`> freshness threshold`) and outlier prints (`> confidence band`).
@@ -39,4 +39,4 @@ All 38 Devnet TradFi markets are priced continuously by Solator's multi-venue Ru
 
 ## 4. 12-Lane Multi-Provider Devnet RPC Router
 
-Devnet transaction submission and account reads are routed through a 12-lane egress pool (`4` independent egress IPs × `3` public Devnet RPC providers) with dedicated `sendTransaction` lane share (`25%` capacity, `8` in-flight cap), preventing single-provider rate-limit stalls (`-32005`) while maintaining real-time order execution and pegged market-making across all 38 Devnet markets.
+Devnet transaction submission and account reads are routed through a 12-lane egress pool (`4` independent egress IPs × `3` public Devnet RPC providers) with dedicated `sendTransaction` lane share (`25%` capacity, `8` in-flight cap), preventing single-provider rate-limit stalls (`-32005`) while maintaining real-time order execution and pegged market-making across all 37 Devnet markets.

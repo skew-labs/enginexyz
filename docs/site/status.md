@@ -6,7 +6,7 @@ Last updated: **6 December 2026**
 |---|---|
 | Mainnet Venue | **65 TradFi Perpetual Markets** on Solana Mainnet (live orderbooks, 7-asset multi-collateral) |
 | Devnet Venue | **38 TradFi Perpetual Markets** on Solana Devnet (`7AY437YN1dupEhyahmKAQ6KTRm4nVx52BdyVzTcJbuRZ`) |
-| Total Catalog | **103 TradFi Perpetuals** — 78 Stocks, 12 Indices, 9 Commodities, 4 FX |
+| Total Catalog | **102 TradFi Perpetuals** — 78 Stocks, 11 Indices, 9 Commodities, 4 FX |
 | Oracle Engine | Rust **10-venue Liquidity-Weighted Composite Oracle** + Ed25519 Pull-Oracle (`IX 98`) |
 | Chart Engine | Separated **Last / Mark / Index** candles (`1m`–`1D`), Jan 2026+ Devnet backfill, continuous parity healer |
 | Devnet RPC Pool | **12-lane** multi-provider Devnet RPC router with automatic failover |

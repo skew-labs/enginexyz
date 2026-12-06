@@ -1,13 +1,13 @@
 # Markets
 
-Solator lists **103 TradFi perpetual futures** across four asset classes, combining **65 Solana Mainnet** markets and **38 Solana Devnet** markets in a single market selector (`/` or `⌘K`).
+Solator lists **102 TradFi perpetual futures** across four asset classes, combining **65 Solana Mainnet** markets and **37 Solana Devnet** markets in a single market selector (`/` or `⌘K`).
 
 ## Catalog breakdown
 
 | Category | Count | Representative Symbols |
 |---|---|---|
 | Stocks | 78 | `NVDA`, `TSLA`, `AAPL`, `MSFT`, `GOOGL`, `AMZN`, `META`, `AMD`, `PLTR`, `COIN`, `MSTR`, `SMSN`, `HYUNDAI`, `SOFTBANK` |
-| Indices | 12 | `SP500`, `QQQ`, `US30`, `US2K`, `KR200`, `JP225`, `XYZ100`, `TQQQ`, `ET100`, `MAG5`, `AI5`, `SEMI4` |
+| Indices | 11 | `SP500`, `QQQ`, `US30`, `US2K`, `KR200`, `JP225`, `TQQQ`, `ET100`, `MAG5`, `AI5`, `SEMI4` |
 | Commodities | 9 | `GOLD`, `SILVER`, `CL`, `BRENTOIL`, `NATGAS`, `COPPER`, `PLATINUM`, `PALLADIUM`, `HO` |
 | FX | 4 | `EUR`, `JPY`, `GBP`, `DXI` |
 
