@@ -33,6 +33,7 @@
 
 use super::*;
 use pinocchio::instruction::{InstructionAccount, InstructionView};
+use pinocchio::sysvars::Sysvar;
 
 pub const DISC_COLLAT_REG: u64 = 0x50455250434F4C52; // "PERPCOLR"
 pub const DISC_USER_COLLAT: u64 = 0x5045525055434F4C; // "PERPUCOL"
@@ -834,8 +835,10 @@ pub(crate) fn collat_sync_oracle(pid: &Address, a: &mut [AccountView], d: &[u8])
     Ok(())
 }
 
-/// `IX_COLLAT_INIT_USER (123)`: Initialize a user's `UserCollat` account bound to `(user, registry)`.
-/// Accounts: `[authority(s), user(w), registry(r), user_collat(w)]`
+/// `IX_COLLAT_INIT_USER (123)`: Initialize a user's `UserCollat` PDA (`["collat", user_key]`)
+/// bound to `(user, registry)`. If `user_collat` is unallocated (`data_len == 0`), creates and
+/// allocates it via `SystemProgram` CPI (`invoke_signed`) — including 1-lamport pre-fund DoS immunity.
+/// Accounts: `[authority(s,w), user(w), registry(r), user_collat(w), ...optional(system_program)]`
 /// Data: `[bump: u8]` (1 B; PDA seeds = `["collat", user_key]`)
 #[inline(never)]
 pub(crate) fn collat_init_user(pid: &Address, a: &mut [AccountView], d: &[u8]) -> ProgramResult {
@@ -873,6 +876,60 @@ pub(crate) fn collat_init_user(pid: &Address, a: &mut [AccountView], d: &[u8]) -
     if expected_uc != key(&a[3]) {
         return Err(err(E::BadAccount));
     }
+
+    // Allocate UserCollat PDA on-chain via SystemProgram CPI if not yet created (handles 1-lamport DoS too!)
+    if a[3].data_len() == 0 {
+        if a.len() < 5 || key(&a[4]) != [0u8; 32] {
+            return Err(err(E::BadAccount));
+        }
+        let rent_lam = pinocchio::sysvars::rent::Rent::get()?.try_minimum_balance(USER_COLLAT_SIZE)?;
+        let cur_lam = a[3].lamports();
+        let seeds = [
+            Seed::from(b"collat".as_slice()),
+            Seed::from(&uk),
+            Seed::from(&bump_arr),
+        ];
+        if cur_lam == 0 {
+            let mut ix_data = [0u8; 52];
+            ix_data[0..4].copy_from_slice(&0u32.to_le_bytes()); // CreateAccount
+            ix_data[4..12].copy_from_slice(&rent_lam.to_le_bytes());
+            ix_data[12..20].copy_from_slice(&(USER_COLLAT_SIZE as u64).to_le_bytes());
+            ix_data[20..52].copy_from_slice(pid.as_ref());
+            let accts = [
+                InstructionAccount::writable_signer(a[0].address()),
+                InstructionAccount::writable_signer(a[3].address()),
+            ];
+            let ix = InstructionView { program_id: a[4].address(), accounts: &accts, data: &ix_data };
+            pinocchio::cpi::invoke_signed(&ix, &[&a[0], &a[3]], &[Signer::from(&seeds)])?;
+        } else {
+            // Defeat 1-lamport pre-fund PDA DoS: Transfer top-up + Allocate + Assign
+            if cur_lam < rent_lam {
+                let topup = rent_lam - cur_lam;
+                let mut td = [0u8; 12];
+                td[0..4].copy_from_slice(&2u32.to_le_bytes()); // Transfer
+                td[4..12].copy_from_slice(&topup.to_le_bytes());
+                let taccts = [
+                    InstructionAccount::writable_signer(a[0].address()),
+                    InstructionAccount::writable(a[3].address()),
+                ];
+                let tix = InstructionView { program_id: a[4].address(), accounts: &taccts, data: &td };
+                pinocchio::cpi::invoke(&tix, &[&a[0], &a[3]])?;
+            }
+            let mut ad = [0u8; 12];
+            ad[0..4].copy_from_slice(&8u32.to_le_bytes()); // Allocate
+            ad[4..12].copy_from_slice(&(USER_COLLAT_SIZE as u64).to_le_bytes());
+            let aaccts = [InstructionAccount::writable_signer(a[3].address())];
+            let aix = InstructionView { program_id: a[4].address(), accounts: &aaccts, data: &ad };
+            pinocchio::cpi::invoke_signed(&aix, &[&a[3]], &[Signer::from(&seeds)])?;
+
+            let mut sd = [0u8; 36];
+            sd[0..4].copy_from_slice(&1u32.to_le_bytes()); // Assign
+            sd[4..36].copy_from_slice(pid.as_ref());
+            let six = InstructionView { program_id: a[4].address(), accounts: &aaccts, data: &sd };
+            pinocchio::cpi::invoke_signed(&six, &[&a[3]], &[Signer::from(&seeds)])?;
+        }
+    }
+
     let uc: &mut UserCollat = load_init(&a[3], pid, USER_COLLAT_SIZE)?;
     uc.disc = DISC_USER_COLLAT;
     uc.user = uk;
