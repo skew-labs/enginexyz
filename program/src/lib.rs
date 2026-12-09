@@ -12,6 +12,7 @@
 pub mod spec;
 
 pub mod state;
+mod collat;
 mod grid_book;
 mod peg_book;
 mod trigger_book;
@@ -299,6 +300,13 @@ pub fn process_instruction(pid: &Address, accs: &mut [AccountView], data: &[u8])
         spec::IX_PEG_INIT => peg_book::peg_init(pid, accs, &data[1..]),
         spec::IX_PEG_SET_CURVE => peg_book::peg_set_curve(pid, accs, &data[1..]),
         spec::IX_PEG_SET_SIGNER => peg_book::peg_set_signer(pid, accs, &data[1..]),
+        spec::IX_COLLAT_INIT_REG => collat::collat_init_reg(pid, accs, &data[1..]),
+        spec::IX_COLLAT_SET_ASSET => collat::collat_set_asset(pid, accs, &data[1..]),
+        spec::IX_COLLAT_SYNC_ORACLE => collat::collat_sync_oracle(pid, accs, &data[1..]),
+        spec::IX_COLLAT_INIT_USER => collat::collat_init_user(pid, accs, &data[1..]),
+        spec::IX_COLLAT_DEPOSIT => collat::collat_deposit(pid, accs, &data[1..]),
+        spec::IX_COLLAT_WITHDRAW => collat::collat_withdraw(pid, accs, &data[1..]),
+        spec::IX_COLLAT_CONVERT => collat::collat_convert(pid, accs, &data[1..]),
         spec::IX_ADMIN_EXECUTE => admin_execute(pid, accs),
         IX_AGG_INIT => agg_init(pid, accs, data),
         IX_AGG_POST => agg_post(pid, accs, data),

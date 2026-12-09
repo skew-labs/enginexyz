@@ -43,6 +43,7 @@ pub(crate) fn withdraw(pid: &Address, a: &mut [AccountView], d: &[u8]) -> Progra
         return Err(err(E::BadData));
     }
     let amt = rd64(d, 1)?;
+    let u_has_collat = collat::user_has_collat_flag(&a[1]);
     let (u, mut ext, ext_pos) = oracle_hub::load_user_full(&a[1], pid)?;
     let m: &Market = load_ref(&a[2], pid, DISC_MARKET, MARKET_SIZE)?;
     if !sg(pid, &a[0]) || u.authority != key(&a[0]) || m.vault != key(&a[3]) {
@@ -61,14 +62,18 @@ pub(crate) fn withdraw(pid: &Address, a: &mut [AccountView], d: &[u8]) -> Progra
         return Err(err(E::Locked));
     }
     let hub_ref = if a.len() > 7 { oracle_hub::load_trusted_hub(&a[7..], pid, m)? } else { None };
+    let collat_ref = collat::load_verified_collat(pid, &uk, &u.home_vault, Some(&m.admin), &a[7..], u_has_collat)?;
     claim_all(pid, u, &mut ext, &uk, &a[7..])?;
     complete_view(pid, u, ext.as_deref(), &uk, &a[2..], None)?;
     oracle_hub::settle_funding_ext(pid, u, ext_pos, &a[2..], hub_ref.is_some())?;
     let mut grid_im: i128 = 0;
     grid_book::verify_grid_withdraw(pid, u, ext_pos, &uk, &a[2..], &mut grid_im)?;
-    // Withdrawable = equity without positive unrealized PnL, minus initial requirement across all 0..64 positions + resting GridBook orders.
+    // Withdrawable USDC cannot exceed actual positive USDC cash (RWA collateral only backs perp margin, never drains USDC vault!).
     u.cash = i64c(u.cash as i128 - amt as i128)?;
-    let (eq, im) = oracle_hub::health_np_ext(pid, u, ext_pos, &a[2..], hub_ref, nw)?;
+    if u.cash < 0 {
+        return Err(err(E::Margin));
+    }
+    let (eq, im) = oracle_hub::health_np_ext(pid, u, ext_pos, &a[2..], hub_ref, collat_ref, nw)?;
     if eq < im.saturating_add(grid_im) || eq < 0 {
         return Err(err(E::Margin));
     }

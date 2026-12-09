@@ -41,7 +41,7 @@ pub const ORACLE_HUB_SIZE: usize = core::mem::size_of::<OracleHub>();
 pub struct UserPosExtHeader {
     pub magic: u64,
     pub cap: u32,
-    pub _pad: u32,
+    pub flags: u32,
 } // 16 B
 
 pub const USER_POS_EXT_HDR_SIZE: usize = core::mem::size_of::<UserPosExtHeader>();
@@ -263,10 +263,12 @@ pub(crate) fn user_expand_pos(pid: &Address, a: &mut [AccountView], d: &[u8]) ->
     }
     let hdr_ptr = unsafe { a[1].borrow_unchecked_mut().as_mut_ptr().add(USER_EXT_SIZE) as *mut UserPosExtHeader };
     let hdr = unsafe { &mut *hdr_ptr };
-    if hdr.magic != USER_POS_EXT_MAGIC || (hdr.cap as usize) < extra {
+    if hdr.magic != USER_POS_EXT_MAGIC {
         hdr.magic = USER_POS_EXT_MAGIC;
         hdr.cap = extra as u32;
-        hdr._pad = 0;
+        hdr.flags = 0;
+    } else if (hdr.cap as usize) < extra {
+        hdr.cap = extra as u32;
     }
     Ok(())
 }
@@ -508,6 +510,7 @@ pub(crate) fn settle_funding_ext(
 /// Unified 64-position worst-case initial-margin check for `GridBook` taker fills.
 /// Uses the active `Market` account for `mk` and either the single `OracleHub` account (constant
 /// 1 read-only account for all 64 positions) or legacy per-market accounts in `mkts`.
+#[inline(never)]
 pub(crate) fn worst_ok_ext(
     pid: &Address,
     u: &User,
@@ -515,6 +518,7 @@ pub(crate) fn worst_ok_ext(
     pi: usize,
     mkts: &[AccountView],
     hub: Option<&OracleHub>,
+    collat: Option<(&collat::CollateralRegistry, &collat::UserCollat)>,
     nw: Now,
     m: &Market,
     mk: &Key,
@@ -576,16 +580,41 @@ pub(crate) fn worst_ok_ext(
 
     let p = pos_ref(u, ext, pi);
     let (px, q) = (mark(m), qty as i128);
+    let post_base_i128 = if bid { p.base as i128 + q } else { p.base as i128 - q };
+    let Ok(post_base) = i64::try_from(post_base_i128) else { return false };
+
+    let mut collat_eq_imr: i128 = 0;
+    let mut wrong_way_imr: i128 = 0;
+    if let Some((reg, uc)) = collat {
+        let Ok(ce) = collat::evaluate_collat_equity(
+            pid,
+            u,
+            ext,
+            reg,
+            uc,
+            mkts,
+            hub,
+            nw,
+            true,
+            Some((mk, post_base)),
+        ) else {
+            return false;
+        };
+        collat_eq_imr = ce.eq_imr;
+        wrong_way_imr = ce.wrong_way_imr;
+    }
+
     let nt = mulf(q, worst);
     let slip = if bid { nt - mulf(q, px) } else { mulf(q, px) - nt };
-    let eq_w = eq - slip.max(0) - bps_up(nt, taker_bps);
+    let eq_w = eq + collat_eq_imr - slip.max(0) - bps_up(nt, taker_bps);
     let gross = |b: i128| core::cmp::max((b + p.bid_open as i128).abs(), (b - p.ask_open as i128).abs());
-    let (g0, g1) = (gross(p.base as i128), gross(if bid { p.base as i128 + q } else { p.base as i128 - q }));
+    let (g0, g1) = (gross(p.base as i128), gross(post_base_i128));
     if m.max_position != 0 && g1 > m.max_position as i128 {
         return false;
     }
     let ib = m.imr_bps + band_bps(m);
-    let im_w = if g1 > g0 { im - bps_up(mulf(g0, px), ib) + bps_up(mulf(g1, px), ib) } else { im };
+    let im_w = (if g1 > g0 { im - bps_up(mulf(g0, px), ib) + bps_up(mulf(g1, px), ib) } else { im })
+        + wrong_way_imr;
     eq_w >= im_w
 }
 
@@ -641,9 +670,9 @@ pub(crate) fn load_user_full<'a>(
     Ok((u, ext, ext_pos))
 }
 
-/// No-profit withdrawal health check across all 0..64 unified positions (`User.pos` + `UserPosExt`).
-/// Prices each open cross position from `mkts` or the single `OracleHub` account; fails closed if missing/stale.
-pub(crate) fn health_np_ext(
+/// Base no-profit cross-margin `(eq_np_base, im_base)` without RWA collateral (used by `collat_withdraw`).
+#[inline(never)]
+pub(crate) fn health_np_ext_inner(
     pid: &Address,
     u: &User,
     ext: &[Pos],
@@ -701,6 +730,25 @@ pub(crate) fn health_np_ext(
     }
     for p in ext.iter() {
         eval_one(p)?;
+    }
+    Ok((eq, im))
+}
+
+/// No-profit withdrawal health check across all 0..64 unified positions (`User.pos` + `UserPosExt`) + RWA collateral.
+pub(crate) fn health_np_ext(
+    pid: &Address,
+    u: &User,
+    ext: &[Pos],
+    mkts: &[AccountView],
+    hub: Option<&OracleHub>,
+    collat: Option<(&collat::CollateralRegistry, &collat::UserCollat)>,
+    nw: Now,
+) -> Result<(i128, i128), ProgramError> {
+    let (mut eq, mut im) = health_np_ext_inner(pid, u, ext, mkts, hub, nw)?;
+    if let Some((reg, uc)) = collat {
+        let ce = collat::evaluate_collat_equity(pid, u, ext, reg, uc, mkts, hub, nw, true, None)?;
+        eq += ce.eq_imr;
+        im += ce.wrong_way_imr;
     }
     Ok((eq, im))
 }
@@ -796,31 +844,17 @@ pub(crate) fn worst_ok_iso(
     eq_w >= im_w
 }
 
-/// Unified 0..64 position health `(equity, imr, mmr)` for liquidation & ADL (isolated or cross).
-pub(crate) fn phealth_ext(
+/// Base cross-margin `(eq_base, im_base, mm_base)` across 0..64 positions without RWA collateral.
+#[inline(never)]
+pub(crate) fn cross_health_base_ext(
     pid: &Address,
     u: &User,
     ext: &[Pos],
-    pi: usize,
     mkts: &[AccountView],
     hub: Option<&OracleHub>,
     nw: Now,
     need_fresh: bool,
 ) -> Result<(i128, i128, i128), ProgramError> {
-    let tp = pos_ref(u, ext, pi);
-    if (tp.flags & POS_ISO) != 0 {
-        let m = find_market(pid, &tp.market, mkts)?;
-        if need_fresh && stale(m, nw) && (tp.base != 0 || tp.bid_open != 0 || tp.ask_open != 0) {
-            return Err(err(E::Stale));
-        }
-        let (px, b) = (mark(m), band_bps(m));
-        let gross = core::cmp::max((tp.base as i128 + tp.bid_open as i128).abs(), (tp.base as i128 - tp.ask_open as i128).abs());
-        return Ok((
-            tp.iso_margin as i128 + mulf(tp.base as i128, px),
-            bps_up(mulf(gross, px), m.imr_bps + b),
-            bps_up(mulf(gross, px), m.mmr_bps + b),
-        ));
-    }
     let (mut eq, mut im, mut mm) = (u.cash as i128, 0i128, 0i128);
     let mut acc = |p: &Pos| -> ProgramResult {
         if p.market == [0; 32] || (p.flags & POS_ISO) != 0 {
@@ -871,6 +905,46 @@ pub(crate) fn phealth_ext(
     }
     for p in ext.iter() {
         acc(p)?;
+    }
+    Ok((eq, im, mm))
+}
+
+/// Unified 0..64 position health `(equity_mmr, imr_eff, mmr)` for orders, liquidation & ADL (isolated or cross).
+/// For cross accounts holding RWA collateral:
+/// - `eq = eq_base + collat_eq_mmr` (exact MMR equity for liquidation checks `eq >= mm`)
+/// - `im = im_base + wrong_way_imr + (collat_eq_mmr - collat_eq_imr)` so `eq >= im` is mathematically
+///   identical to `eq_base + collat_eq_imr >= im_base + wrong_way_imr`!
+#[inline(never)]
+pub(crate) fn phealth_ext(
+    pid: &Address,
+    u: &User,
+    ext: &[Pos],
+    pi: usize,
+    mkts: &[AccountView],
+    hub: Option<&OracleHub>,
+    collat: Option<(&collat::CollateralRegistry, &collat::UserCollat)>,
+    nw: Now,
+    need_fresh: bool,
+) -> Result<(i128, i128, i128), ProgramError> {
+    let tp = pos_ref(u, ext, pi);
+    if (tp.flags & POS_ISO) != 0 {
+        let m = find_market(pid, &tp.market, mkts)?;
+        if need_fresh && stale(m, nw) && (tp.base != 0 || tp.bid_open != 0 || tp.ask_open != 0) {
+            return Err(err(E::Stale));
+        }
+        let (px, b) = (mark(m), band_bps(m));
+        let gross = core::cmp::max((tp.base as i128 + tp.bid_open as i128).abs(), (tp.base as i128 - tp.ask_open as i128).abs());
+        return Ok((
+            tp.iso_margin as i128 + mulf(tp.base as i128, px),
+            bps_up(mulf(gross, px), m.imr_bps + b),
+            bps_up(mulf(gross, px), m.mmr_bps + b),
+        ));
+    }
+    let (mut eq, mut im, mm) = cross_health_base_ext(pid, u, ext, mkts, hub, nw, need_fresh)?;
+    if let Some((reg, uc)) = collat {
+        let ce = collat::evaluate_collat_equity(pid, u, ext, reg, uc, mkts, hub, nw, need_fresh, None)?;
+        eq += ce.eq_mmr;
+        im += ce.wrong_way_imr + (ce.eq_mmr - ce.eq_imr);
     }
     Ok((eq, im, mm))
 }

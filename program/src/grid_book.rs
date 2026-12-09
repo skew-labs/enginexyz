@@ -570,6 +570,7 @@ pub(crate) fn grid_take_internal(pid: &Address, a: &mut [AccountView], d: &[u8])
         return Err(err(E::BadData));
     }
 
+    let u_has_collat = collat::user_has_collat_flag(&a[0]);
     let (u, ext_pos) = oracle_hub::load_user_with_pos(&a[0], pid)?;
     let uk = key(&a[0]);
     let m: &Market = load_ref(&a[1], pid, DISC_MARKET, MARKET_SIZE)?;
@@ -593,6 +594,7 @@ pub(crate) fn grid_take_internal(pid: &Address, a: &mut [AccountView], d: &[u8])
 
     let mkts = &a[1..];
     let hub_ref = if a.len() > 3 { oracle_hub::load_trusted_hub(&a[3..], pid, m)? } else { None };
+    let collat_ref = collat::load_verified_collat(pid, &uk, &u.home_vault, Some(&m.admin), &a[3..], u_has_collat)?;
     let pi = oracle_hub::pos_idx_ext(u, ext_pos, &mk, m.funding_index)?;
     oracle_hub::settle_funding_ext(pid, u, ext_pos, mkts, (flags & 1) != 0 || hub_ref.is_some())?;
 
@@ -615,7 +617,7 @@ pub(crate) fn grid_take_internal(pid: &Address, a: &mut [AccountView], d: &[u8])
     }
 
     let ro_eq_before: Option<i128> = if is_ro {
-        oracle_hub::phealth_ext(pid, u, ext_pos, pi, mkts, hub_ref, nw, false).ok().map(|x| x.0)
+        oracle_hub::phealth_ext(pid, u, ext_pos, pi, mkts, hub_ref, collat_ref, nw, false).ok().map(|x| x.0)
     } else {
         None
     };
@@ -626,7 +628,7 @@ pub(crate) fn grid_take_internal(pid: &Address, a: &mut [AccountView], d: &[u8])
         let ok = if (oracle_hub::pos_ref(u, ext_pos, pi).flags & POS_ISO) != 0 {
             oracle_hub::worst_ok_iso(oracle_hub::pos_ref(u, ext_pos, pi), m, bid, left, limit_px, taker_bps)
         } else {
-            oracle_hub::worst_ok_ext(pid, u, ext_pos, pi, mkts, hub_ref, nw, m, &mk, bid, left, limit_px, taker_bps)
+            oracle_hub::worst_ok_ext(pid, u, ext_pos, pi, mkts, hub_ref, collat_ref, nw, m, &mk, bid, left, limit_px, taker_bps)
         };
         if !ok {
             oracle_hub::gc_pos_ext(u, ext_pos);
@@ -818,7 +820,7 @@ pub(crate) fn grid_take_internal(pid: &Address, a: &mut [AccountView], d: &[u8])
     if is_ro {
         if let Some(eq_before) = ro_eq_before {
             if eq_before >= 0 {
-                let (eq_after, _, _) = oracle_hub::phealth_ext(pid, u, ext_pos, pi, mkts, hub_ref, nw, false)?;
+                let (eq_after, _, _) = oracle_hub::phealth_ext(pid, u, ext_pos, pi, mkts, hub_ref, collat_ref, nw, false)?;
                 if eq_after < 0 {
                     return Err(err(E::Margin));
                 }
@@ -854,6 +856,7 @@ pub(crate) fn grid_place(pid: &Address, a: &mut [AccountView], d: &[u8]) -> Prog
     if px == 0 || qty == 0 {
         return Err(err(E::BadData));
     }
+    let u_has_collat = collat::user_has_collat_flag(&a[1]);
     let (u, ext_pos) = oracle_hub::load_user_with_pos(&a[1], pid)?;
     let uk = key(&a[1]);
     if u.authority != key(&a[0]) {
@@ -875,10 +878,11 @@ pub(crate) fn grid_place(pid: &Address, a: &mut [AccountView], d: &[u8]) -> Prog
     }
     let mkts = &a[2..];
     let hub_ref = if a.len() > 4 { oracle_hub::load_trusted_hub(&a[4..], pid, m)? } else { None };
+    let collat_ref = collat::load_verified_collat(pid, &uk, &u.home_vault, Some(&m.admin), &a[4..], u_has_collat)?;
     let pi = oracle_hub::pos_idx_ext(u, ext_pos, &mk, m.funding_index)?;
     oracle_hub::settle_funding_ext(pid, u, ext_pos, mkts, hub_ref.is_some())?;
     // True mark-to-market cross/isolated equity minus existing IMR must cover cumulative resting GridBook order IMR (D-C2).
-    let (eq, im, _) = oracle_hub::phealth_ext(pid, u, ext_pos, pi, mkts, hub_ref, nw, true)?;
+    let (eq, im, _) = oracle_hub::phealth_ext(pid, u, ext_pos, pi, mkts, hub_ref, collat_ref, nw, true)?;
     let mut open_nt: i128 = mulf(qty as i128, px);
     let mut si = MM_RESERVED;
     while si < GRID_MAX_ORDERS {
@@ -1275,6 +1279,7 @@ pub(crate) fn grid_liquidate(pid: &Address, a: &mut [AccountView], d: &[u8]) -> 
         return Err(err(E::BadData));
     }
 
+    let t_has_collat = collat::user_has_collat_flag(&a[0]);
     let (t, mut ext_hdr, ext_pos) = oracle_hub::load_user_full(&a[0], pid)?;
     let tk = key(&a[0]);
     let m: &Market = load_ref(&a[1], pid, DISC_MARKET, MARKET_SIZE)?;
@@ -1297,6 +1302,7 @@ pub(crate) fn grid_liquidate(pid: &Address, a: &mut [AccountView], d: &[u8]) -> 
 
     let mkts = &a[1..];
     let hub_ref = if a.len() > 4 { oracle_hub::load_trusted_hub(&a[4..], pid, m)? } else { None };
+    let collat_ref = collat::load_verified_collat(pid, &tk, &t.home_vault, Some(&m.admin), &a[4..], t_has_collat)?;
 
     // 1. Claim legacy shard fills and pending GridBook maker fills BEFORE judging health (D-H4).
     claim_all(pid, t, &mut ext_hdr, &tk, &a[4..])?;
@@ -1314,7 +1320,7 @@ pub(crate) fn grid_liquidate(pid: &Address, a: &mut [AccountView], d: &[u8]) -> 
         return Err(err(E::NotLiquidatable));
     }
 
-    let (eq, _, mm) = oracle_hub::phealth_ext(pid, t, ext_pos, pi, mkts, hub_ref, nw, true)?;
+    let (eq, _, mm) = oracle_hub::phealth_ext(pid, t, ext_pos, pi, mkts, hub_ref, collat_ref, nw, true)?;
     if eq >= mm {
         return Err(err(E::NotLiquidatable));
     }
@@ -1472,7 +1478,7 @@ pub(crate) fn grid_liquidate(pid: &Address, a: &mut [AccountView], d: &[u8]) -> 
     gb.oi_long_delta = gb.oi_long_delta.checked_add(long(new_b) - long(old_b)).ok_or(err(E::Math))?;
 
     // 6. Liquidation penalty fee (keeper share + insurance) & bankruptcy / Insurance backstop
-    let (eq2, _, _) = oracle_hub::phealth_ext(pid, t, ext_pos, pi, mkts, hub_ref, nw, false)?;
+    let (eq2, _, _) = oracle_hub::phealth_ext(pid, t, ext_pos, pi, mkts, hub_ref, collat_ref, nw, false)?;
     let notional = mulf(filled_total as i128, px);
     let fee = bps_dn(notional, LIQ_FEE_BPS << step).min(eq2.max(0));
     if fee > 0 {

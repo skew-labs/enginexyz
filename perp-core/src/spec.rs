@@ -605,3 +605,12 @@ pub const IX_PEG_SET_CURVE: u64 = 118;
 pub const IX_PEG_SET_SIGNER: u64 = 119;
 pub const PEG_PX_MAGIC: [u8; 8] = *b"SOLPEG01";
 pub const PEG_PX_MSG: usize = 64;
+
+// v3.4 Multi-Asset RWA / Tokenized Equity Collateral Engine (`SPYx`, `GLDx`, extensible to 4 slots)
+pub const IX_COLLAT_INIT_REG: u64 = 120;
+pub const IX_COLLAT_SET_ASSET: u64 = 121;
+pub const IX_COLLAT_SYNC_ORACLE: u64 = 122;
+pub const IX_COLLAT_INIT_USER: u64 = 123;
+pub const IX_COLLAT_DEPOSIT: u64 = 124;
+pub const IX_COLLAT_WITHDRAW: u64 = 125;
+pub const IX_COLLAT_CONVERT: u64 = 126;

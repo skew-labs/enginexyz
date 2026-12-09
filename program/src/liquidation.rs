@@ -13,6 +13,10 @@ pub(crate) fn liq_cancel(pid: &Address, a: &mut [AccountView]) -> ProgramResult 
     if a.len() < 2 {
         return Err(err(E::BadData));
     }
+    // Fail closed if account holds RWA collateral (must use GridBook / collat-aware liquidation path)
+    if collat::user_has_collat_flag(&a[0]) {
+        return Err(err(E::BadAccount));
+    }
     let (t, mut ext) = load_user_split(&a[0], pid)?;
     let m: &Market = load_ref(&a[1], pid, DISC_MARKET, MARKET_SIZE)?;
     home(t, m)?;
@@ -99,6 +103,9 @@ pub(crate) fn liquidate_core(pid: &Address, a: &mut [AccountView], d: &[u8], vlt
     if a[1].address() == a[2].address() {
         return Err(err(E::BadAccount));
     }
+    let lq_has_collat = collat::user_has_collat_flag(&a[1]);
+    let t_has_collat = collat::user_has_collat_flag(&a[2]);
+    let lq_k = key(&a[1]);
     let (lq, _lq_ext_hdr, lq_ext) = oracle_hub::load_user_full(&a[1], pid)?;
     let (t, mut ext, ext_pos) = oracle_hub::load_user_full(&a[2], pid)?;
     let m: &Market = load_ref(&a[3], pid, DISC_MARKET, MARKET_SIZE)?;
@@ -116,6 +123,8 @@ pub(crate) fn liquidate_core(pid: &Address, a: &mut [AccountView], d: &[u8], vlt
     }
     let mkts = &a[3..];
     let hub_ref = if a.len() > 5 { oracle_hub::load_trusted_hub(&a[5..], pid, m)? } else { None };
+    let t_collat = collat::load_verified_collat(pid, &tk, &t.home_vault, Some(&m.admin), &a[5..], t_has_collat)?;
+    let lq_collat = collat::load_verified_collat(pid, &lq_k, &lq.home_vault, Some(&m.admin), &a[5..], lq_has_collat)?;
     claim_all(pid, t, &mut ext, &tk, &a[5..])?;
     oracle_hub::settle_funding_ext(pid, t, ext_pos, mkts, hub_ref.is_some())?;
     oracle_hub::settle_funding_ext(pid, lq, lq_ext, mkts, hub_ref.is_some())?;
@@ -124,14 +133,14 @@ pub(crate) fn liquidate_core(pid: &Address, a: &mut [AccountView], d: &[u8], vlt
     if !pi_iso {
         maker_clear(pid, t, &tk, m, mkts)?;
     }
-    let (eq, _, mut mm) = oracle_hub::phealth_ext(pid, t, ext_pos, pi, mkts, hub_ref, nw, true)?;
+    let (eq, _, mut mm) = oracle_hub::phealth_ext(pid, t, ext_pos, pi, mkts, hub_ref, t_collat, nw, true)?;
     if eq >= (if vlt { mm * 2 / 3 } else { mm }) {
         return Err(err(E::NotLiquidatable));
     }
     let cancelled = if pi < MAX_POS { cancel_all_judged(&a[5..], pid, &tk, t, &mut ext, pi)? } else { 0 };
     no_resting_ext(t, ext_pos, pi)?;
     if cancelled > 0 {
-        let (_, _, mm_post) = oracle_hub::phealth_ext(pid, t, ext_pos, pi, mkts, hub_ref, nw, false)?;
+        let (_, _, mm_post) = oracle_hub::phealth_ext(pid, t, ext_pos, pi, mkts, hub_ref, t_collat, nw, false)?;
         mm = mm_post;
         if eq >= (if vlt { mm * 2 / 3 } else { mm }) {
             return Err(err(E::NotLiquidatable));
@@ -197,7 +206,7 @@ pub(crate) fn liquidate_core(pid: &Address, a: &mut [AccountView], d: &[u8], vlt
             oracle_hub::credit_ext(t, ext_pos, pi, -eq2)?;
         }
     }
-    let (le, lim, _) = oracle_hub::phealth_ext(pid, lq, lq_ext, li, mkts, hub_ref, nw, true)?;
+    let (le, lim, _) = oracle_hub::phealth_ext(pid, lq, lq_ext, li, mkts, hub_ref, lq_collat, nw, true)?;
     if le < lim {
         return Err(err(E::Margin));
     }
@@ -218,6 +227,9 @@ pub(crate) fn liquidate_book(pid: &Address, a: &mut [AccountView], d: &[u8]) -> 
         return Err(err(E::BadData));
     }
     let max_qty = rd64(d, 1)?;
+    if collat::user_has_collat_flag(&a[0]) {
+        return Err(err(E::BadAccount));
+    }
     let (t, mut ext) = load_user_split(&a[0], pid)?;
     let m: &Market = load_ref(&a[1], pid, DISC_MARKET, MARKET_SIZE)?;
     let ins: &mut Insurance = load(&a[2], pid, DISC_INS, INS_SIZE)?;
@@ -405,6 +417,9 @@ pub(crate) fn liquidate_fast(pid: &Address, a: &mut [AccountView], d: &[u8]) -> 
     let (ns, max_qty) = (d[1] as usize, rd64(d, 2)?);
     if ns > FAST_MAKERS || a.len() < 4 + ns {
         return Err(err(E::BadData));
+    }
+    if collat::user_has_collat_flag(&a[0]) {
+        return Err(err(E::BadAccount));
     }
     let (t, mut ext) = load_user_split(&a[0], pid)?;
     let m: &Market = load_ref(&a[1], pid, DISC_MARKET, MARKET_SIZE)?;

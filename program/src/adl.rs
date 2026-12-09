@@ -64,6 +64,7 @@ pub(crate) fn adl_rank(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
     if a.len() < 3 {
         return Err(err(E::BadData));
     }
+    let u_has_collat = collat::user_has_collat_flag(&a[2]);
     let m: &Market = load_ref(&a[0], pid, DISC_MARKET, MARKET_SIZE)?;
     let r: &mut Rank = load(&a[1], pid, DISC_RANK, RANK_SIZE)?;
     let (u, _ext_hdr, ext_pos) = oracle_hub::load_user_full(&a[2], pid)?;
@@ -78,12 +79,13 @@ pub(crate) fn adl_rank(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
     }
     let (uk, mk) = (key(&a[2]), key(&a[0]));
     let hub_ref = if a.len() > 3 { oracle_hub::load_trusted_hub(&a[3..], pid, m)? } else { None };
+    let u_collat = collat::load_verified_collat(pid, &uk, &u.home_vault, Some(&m.admin), &a[3..], u_has_collat)?;
     oracle_hub::settle_funding_ext(pid, u, ext_pos, a, hub_ref.is_some())?;
     rank_remove(r, 0, &uk);
     rank_remove(r, 1, &uk);
     if let Some(pi) = oracle_hub::pos_find_ext(u, ext_pos, &mk) {
         // Rank unified 0..64 cross and isolated positions via OracleHub (isolated uses own equity).
-        let (eq, _, _) = oracle_hub::phealth_ext(pid, u, ext_pos, pi, a, hub_ref, nw, false)?;
+        let (eq, _, _) = oracle_hub::phealth_ext(pid, u, ext_pos, pi, a, hub_ref, u_collat, nw, false)?;
         let pr = oracle_hub::pos_ref(u, ext_pos, pi);
         if let Some(s) = adl_score_pos(pr, mark(m), eq) {
             rank_insert(r, if pr.base > 0 { 0 } else { 1 }, &uk, s);
@@ -103,6 +105,7 @@ pub(crate) fn adl(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
     if a.len() < 5 {
         return Err(err(E::BadAccount));
     }
+    let t_has_collat = collat::user_has_collat_flag(&a[0]);
     let (t, mut ext, ext_pos) = oracle_hub::load_user_full(&a[0], pid)?;
     let m: &Market = load_ref(&a[1], pid, DISC_MARKET, MARKET_SIZE)?;
     let ins: &mut Insurance = load(&a[2], pid, DISC_INS, INS_SIZE)?;
@@ -119,6 +122,7 @@ pub(crate) fn adl(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
     let (tk, mk) = (key(&a[0]), key(&a[1]));
     let mkts = &a[1..];
     let hub_ref = if a.len() > 4 { oracle_hub::load_trusted_hub(&a[4..], pid, m)? } else { None };
+    let t_collat = collat::load_verified_collat(pid, &tk, &t.home_vault, Some(&m.admin), &a[4..], t_has_collat)?;
     claim_all(pid, t, &mut ext, &tk, &a[4..])?;
     oracle_hub::settle_funding_ext(pid, t, ext_pos, mkts, hub_ref.is_some())?;
     let ti = oracle_hub::pos_find_ext(t, ext_pos, &mk).ok_or(err(E::NotBankrupt))?;
@@ -130,7 +134,7 @@ pub(crate) fn adl(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
         cancel_all_judged(&a[4..], pid, &tk, t, &mut ext, ti)?;
     }
     no_resting_ext(t, ext_pos, ti)?;
-    let (eq, _, tmm) = oracle_hub::phealth_ext(pid, t, ext_pos, ti, mkts, hub_ref, nw, true)?;
+    let (eq, _, tmm) = oracle_hub::phealth_ext(pid, t, ext_pos, ti, mkts, hub_ref, t_collat, nw, true)?;
     let fl = oracle_hub::pos_ref(t, ext_pos, ti).flags;
     let eligible = fl & spec::POS_FLAG_ADL_ELIGIBLE != 0 && clk.slot <= (fl >> 8) + LIQ_ADL_WINDOW_SLOTS && eq < tmm;
     if eq >= 0 && !eligible {
@@ -151,11 +155,15 @@ pub(crate) fn adl(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
             rank_remove(r, side, &ck);
             continue;
         }
+        let c_has_collat = collat::user_has_collat_flag(ca);
         let Ok((c, _cext_hdr, c_ext)) = oracle_hub::load_user_full(ca, pid) else { continue };
         if home(c, m).is_err() {
             rank_remove(r, side, &ck);
             continue;
         }
+        let Ok(c_collat) = collat::load_verified_collat(pid, &ck, &c.home_vault, Some(&m.admin), &a[4..], c_has_collat) else {
+            continue;
+        };
         // its other markets not passed (and no hub): keeps its place (refused below if it is the top)
         if oracle_hub::settle_funding_ext(pid, c, c_ext, mkts, hub_ref.is_some()).is_err() {
             continue;
@@ -164,7 +172,7 @@ pub(crate) fn adl(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
         if let Some(ci) = oracle_hub::pos_find_ext(c, c_ext, &mk) {
             let cp = oracle_hub::pos_ref(c, c_ext, ci);
             if cp.base != 0 && ((cp.base > 0) == (side == 0)) {
-                let (ce, _, _) = oracle_hub::phealth_ext(pid, c, c_ext, ci, mkts, hub_ref, nw, false)?;
+                let (ce, _, _) = oracle_hub::phealth_ext(pid, c, c_ext, ci, mkts, hub_ref, c_collat, nw, false)?;
                 if let Some(s) = adl_score_pos(cp, px, ce) {
                     rank_insert(r, side, &ck, s);
                 }
@@ -177,7 +185,9 @@ pub(crate) fn adl(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
     let ck = r.entries[side * RANK_N].user;
 
     let ca = a[4..].iter().find(|x| key(x) == ck).ok_or(err(E::Rank))?; // top entry must be passed (and was just re-scored)
+    let c_has_collat = collat::user_has_collat_flag(ca);
     let (c, _cext_hdr, c_ext) = oracle_hub::load_user_full(ca, pid)?;
+    let c_collat = collat::load_verified_collat(pid, &ck, &c.home_vault, Some(&m.admin), &a[4..], c_has_collat)?;
     // the top entry must have been re-scored in this call (its markets or OracleHub passed) and must hold the opposite side now
     if home(c, m).is_err() || oracle_hub::settle_funding_ext(pid, c, c_ext, mkts, hub_ref.is_some()).is_err() {
         return Err(err(E::Rank));
@@ -209,14 +219,14 @@ pub(crate) fn adl(pid: &Address, a: &mut [AccountView]) -> ProgramResult {
     }
     oracle_hub::credit_ext(t, ext_pos, ti, -n)?;
     oracle_hub::credit_ext(c, c_ext, ci, n)?;
-    let (mut eq2, _, _) = oracle_hub::phealth_ext(pid, t, ext_pos, ti, mkts, hub_ref, nw, false)?;
+    let (mut eq2, _, _) = oracle_hub::phealth_ext(pid, t, ext_pos, ti, mkts, hub_ref, t_collat, nw, false)?;
     if eligible && eq2 > 0 {
         let fee = bps_dn(n.abs(), LIQ_FEE_BPS << (LIQ_BOOK_BAND_STEPS - 1)).min(eq2);
         oracle_hub::credit_ext(t, ext_pos, ti, -fee)?;
         ins.balance = i64c(ins.balance as i128 + fee)?;
         eq2 -= fee;
     }
-    let (mut ce, _, _) = oracle_hub::phealth_ext(pid, c, c_ext, ci, mkts, hub_ref, nw, false)?;
+    let (mut ce, _, _) = oracle_hub::phealth_ext(pid, c, c_ext, ci, mkts, hub_ref, c_collat, nw, false)?;
     if eq2 < 0 {
         let deficit = share(-eq2);
         let from_ins = deficit.min(ins.balance.max(0) as i128);

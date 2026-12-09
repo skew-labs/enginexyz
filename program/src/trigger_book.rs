@@ -240,5 +240,7 @@ pub(crate) fn trig_book_exec(pid: &Address, a: &mut [AccountView], d: &[u8]) -> 
     take_data[1] = entry.reduce_only & 1; // bit0=reduce_only, bit1=0 (IOC)
     take_data[2..10].copy_from_slice(&lim.to_le_bytes());
     take_data[10..18].copy_from_slice(&exec_qty.to_le_bytes());
-    grid_book::grid_take_internal(pid, &mut a[1..4], &take_data)
+    // Forward remaining accounts (`a[5..]`: OracleHub, PegBook, CollateralRegistry, UserCollat, extra markets)
+    // so TriggerBook TP/SL works seamlessly for cross-margin & RWA-collateralized accounts!
+    grid_book::grid_take_internal(pid, &mut a[1..], &take_data)
 }
