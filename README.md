@@ -27,7 +27,7 @@ The repository is intentionally focused on **protocol and systems code** (no fro
 - Program ID: `GzQXmUPcMQpRPvWs5XzVP72bfD5Hm9jnM9ZWNs49MPJz`
 - Collateral mint (Devnet USDC): `2LM7NvaGvw8fGzAdwBETf3RrodyfTVck4Wk2UgZF2g7R`
 - On-chain `GridBook` layout: `68,736` bytes per market (`1,024`-tick modulo ring, 2-tier bitmap, `512`-order pool with worst-price eviction, `8` reserved MM slots of `16` levels each) across 43 Devnet markets.
-- Live `PegBook` (Zero-Cancel Hybrid CLOB): `1,168` bytes per market across 43/43 Devnet markets (`SOLPEG01` Ed25519 signer `HhKsGqyftSwmJ1Lwvwo2D4tRBvVczVZZxRLF7jDB8aRa`, 4-tier parametric MM curves with intra-slot Avellaneda-Stoikov skew and volatility widening).
+- Live `PegBook` (Zero-Cancel Hybrid CLOB): `1,168` bytes per market across 43/43 Devnet markets (`SOLPEG01` Ed25519-verified fair-price path, 4-tier parametric MM curves with intra-slot Avellaneda-Stoikov skew and volatility widening).
 - Live `OracleHub`: `HndbsT4f98XrDx2F88qSQkUhuHt3VJpVRgoKfhNhHV5w` (`8,248` bytes, 43/43 Devnet markets indexed in 1 read-only account).
 - Live Multi-Asset RWA `CollateralRegistry`: `8VH2YJR6dGaEpwqs2UE6wazn4RmqWFCqFtsytG6vB8kX` (`976` bytes; Token-2022 `SPYx` `GR93jBzpTBtUXQeQeH1FtpvuQczafnasjkuNwD7nYcFj` with `ScaledUiAmount=1.007474x`, `GLDx` `AjLGQwi1aEUhaWMeABxPKrVioXAZJUhm8oisjRsUvLNj`).
 
