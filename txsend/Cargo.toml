@@ -1,0 +1,22 @@
+[package]
+name = "txsend"
+version = "0.1.0"
+edition = "2021"
+description = "Local JSON-RPC proxy: sendTransaction goes straight to the upcoming leaders' TPU over QUIC (fanout) and, as a backstop, to the upstream RPCs; every other method is forwarded through a health-routed pool of upstreams"
+
+[dependencies]
+solana-quic-client = { version = "~4.3", features = ["agave-unstable-api"] }
+solana-connection-cache = { version = "~4.3", features = ["agave-unstable-api"] }
+solana-pubsub-client = "~4.3"
+solana-pubkey = "3"
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+base64 = "0.22"
+bs58 = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[profile.release]
+opt-level = 3

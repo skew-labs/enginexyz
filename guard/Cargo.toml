@@ -1,0 +1,26 @@
+[package]
+name = "solator-guard"
+version = "0.1.0"
+edition = "2021"
+description = "m-of-n, timelocked owner of a program's upgrade authority (in-house multisig for upgrades)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pinocchio = { version = "0.12", default-features = false, features = ["cpi"] }
+solana-define-syscall = "5"
+
+[target.'cfg(not(target_os = "solana"))'.dependencies]
+solana-address = { version = "2", features = ["curve25519"] }
+
+[lints.rust.unexpected_cfgs]
+level = "warn"
+check-cfg = ['cfg(target_os, values("solana"))']
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+overflow-checks = true
+
+[workspace]

@@ -1,0 +1,1 @@
+{ "name": "solator-sdk", "version": "0.1.0", "private": true, "main": "solator.ts", "dependencies": { "@solana/web3.js": "1.95.4" }, "devDependencies": { "typescript": "5.6.3", "tsx": "4.19.2", "@types/node": "22.9.0" } }

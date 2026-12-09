@@ -1,0 +1,16 @@
+{
+  "name": "@solator/mainnet-execution",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Non-custodial Solana Mainnet transaction builder, delegated session manager, and multi-path SWQoS/Jito relay.",
+  "type": "module",
+  "dependencies": {
+    "@ellipsis-labs/rise": "^0.1.0",
+    "@solana/kit": "^2.0.0",
+    "@solana/web3.js": "^1.98.0",
+    "bs58": "^6.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}
